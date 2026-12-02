@@ -1,0 +1,51 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installer
+        run: npm ci
+      - name: Construire l'export statique
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://kmgtbdaqoryjeerqwwdv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImttZ3RiZGFxb3J5amVlcnF3d2R2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxODIyMzQsImV4cCI6MjExMTc1ODIzNH0.dPPaxHiT--2w2vcXl7CdtphB09YgXqF_KFNPJ-dJvTs
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Envoyer l'artefact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer
+        id: deployment
+        uses: actions/deploy-pages@v4

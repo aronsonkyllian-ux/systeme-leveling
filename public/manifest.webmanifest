@@ -1,0 +1,35 @@
+{
+  "id": "/systeme-leveling/",
+  "name": "Système — Kyllian",
+  "short_name": "Système",
+  "description": "Fenêtre de statut : quêtes, sport, lecture, argent et Vinted.",
+  "start_url": "/systeme-leveling/",
+  "scope": "/systeme-leveling/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04101c",
+  "theme_color": "#04101c",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["lifestyle", "health", "finance"],
+  "icons": [
+    {
+      "src": "/systeme-leveling/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/systeme-leveling/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/systeme-leveling/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
