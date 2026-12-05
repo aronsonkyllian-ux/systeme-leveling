@@ -26,10 +26,10 @@ export function RapportView() {
           ))}
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Figure label="Revenus" value={formatEUR(snapshot.income)} hint={snapshot.salaryMissing ? "Salaire non saisi" : `dont Vinted ${formatEUR(snapshot.earnings)}`} />
-          <Figure label="Reste" value={formatEUR(snapshot.remaining)} hint="Après charges, dépenses et épargne" />
+          <Figure label="Revenus" value={formatEUR(snapshot.income)} hint={snapshot.salaryMissing ? "Salaire non saisi" : "Vinted exclu : business à part"} />
+          <Figure label="Reste" value={formatEUR(snapshot.remaining)} hint="Après charges, dépenses, épargne et ETH" />
           <Figure label="Dépenses évitables" value={formatEUR(snapshot.uselessTotal)} hint="Marquées inutiles" />
-          <Figure label="Taux d'épargne" value={report.savingsRate == null ? "—" : formatPercent(report.savingsRate)} hint={formatEUR(snapshot.savingsTotal)} />
+          <Figure label="Taux d'épargne" value={report.savingsRate == null ? "—" : formatPercent(report.savingsRate)} hint={`Épargne ${formatEUR(snapshot.savingsTotal)} · ETH ${formatEUR(snapshot.cryptoTotal)}`} />
         </div>
       </SystemPanel>
 
@@ -89,7 +89,7 @@ export function RapportView() {
 
 function Figure({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="border border-cyan-200/30 p-3">
+    <div className="sys-stat">
       <p className="sys-kicker">{label}</p>
       <p className="mt-1 font-mono text-2xl">{value}</p>
       <p className="text-xs text-sys-dim">{hint}</p>

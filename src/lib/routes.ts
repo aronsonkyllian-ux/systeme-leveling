@@ -14,41 +14,43 @@ export function stripBase(pathname: string): string {
 }
 
 export const ROUTES = [
-  { href: "/", label: "Statut", group: "Joueur" },
-  { href: "/quetes", label: "Quêtes", group: "Joueur" },
+  { href: "/", label: "Quêtes", group: "Joueur" },
   { href: "/principale", label: "Quête principale", group: "Joueur" },
   { href: "/sport", label: "Sport", group: "Entraînement" },
   { href: "/routine", label: "Routine", group: "Entraînement" },
-  { href: "/lecture", label: "Lecture", group: "Entraînement" },
+  { href: "/podcast", label: "Podcast", group: "Entraînement" },
   { href: "/argent", label: "Argent", group: "Royaume" },
   { href: "/rapport", label: "Rapport", group: "Royaume" },
-  { href: "/vinted", label: "Vinted", group: "Royaume" },
+  { href: "/vinted", label: "Vinted", group: "Business" },
+  { href: "/crypto", label: "Crypto", group: "Business" },
   { href: "/reglages", label: "Réglages", group: "Système" },
 ] as const;
 
 export type ViewId =
-  | "statut"
   | "quetes"
   | "principale"
   | "sport"
   | "routine"
-  | "lecture"
+  | "podcast"
   | "argent"
   | "rapport"
   | "vinted"
+  | "crypto"
   | "reglages"
   | "inconnu";
 
 const VIEW_BY_PATH: Record<string, ViewId> = {
-  "/": "statut",
+  "/": "quetes",
   "/quetes": "quetes",
   "/principale": "principale",
   "/sport": "sport",
   "/routine": "routine",
-  "/lecture": "lecture",
+  "/podcast": "podcast",
+  "/lecture": "podcast",
   "/argent": "argent",
   "/rapport": "rapport",
   "/vinted": "vinted",
+  "/crypto": "crypto",
   "/reglages": "reglages",
 };
 

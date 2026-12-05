@@ -57,8 +57,11 @@ export function mergeStates(local: AppState, remote: AppState): AppState {
     expenses: mergeById(local.expenses, remote.expenses),
     salaries: mergeById(local.salaries, remote.salaries),
     savings: mergeById(local.savings, remote.savings),
+    savingsGoals: mergeById(local.savingsGoals ?? [], remote.savingsGoals ?? []),
     earnings: mergeById(local.earnings, remote.earnings),
+    cryptoBuys: mergeById(local.cryptoBuys ?? [], remote.cryptoBuys ?? []),
     books: mergeById(local.books, remote.books),
+    podcastLog: mergeById(local.podcastLog ?? [], remote.podcastLog ?? []),
     categoryBudgets: mergeById(local.categoryBudgets, remote.categoryBudgets),
     achievements: mergeById(local.achievements, remote.achievements),
   };

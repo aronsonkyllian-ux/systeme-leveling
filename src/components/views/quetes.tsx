@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { DaySwitch } from "@/components/day-switch";
 import { QuestForm } from "@/components/quest-form";
 import { useGame } from "@/components/game-provider";
+import { QuestIcon } from "@/components/section-icons";
 import { useGo } from "@/components/go-context";
 import { EmptyLine, SystemPanel } from "@/components/system-panel";
 import { isQuestDoneOn, questsFor } from "@/lib/game";
-import { MODULE_LABELS, type ModuleId, type Quest } from "@/lib/types";
+import { ID, MODULE_LABELS, type ModuleId, type Quest } from "@/lib/types";
 
-const GROUPS: ModuleId[] = ["sport", "routine", "lecture", "argent", "vinted", "custom"];
+const GROUPS: ModuleId[] = ["sport", "routine", "podcast", "argent", "vinted", "custom"];
 
 export function QuetesView() {
   const game = useGame();
@@ -22,7 +23,11 @@ export function QuetesView() {
 
   function toggle(quest: Quest) {
     if (quest.track === "minutes") {
-      go("/lecture");
+      go("/podcast");
+      return;
+    }
+    if (quest.id === ID.podcast && !isQuestDoneOn(game.state, quest, game.viewDate)) {
+      go("/podcast");
       return;
     }
     if (isQuestDoneOn(game.state, quest, game.viewDate)) game.uncomplete(quest.id);
@@ -61,14 +66,15 @@ export function QuetesView() {
                     {done ? "✓" : ""}
                     <span className="sr-only">{done ? "Annuler" : "Valider"} {quest.title}</span>
                   </button>
+                  <QuestIcon quest={quest} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">{quest.title}</p>
                       {quest.required ? <Badge variant="outline">Obligatoire</Badge> : null}
                     </div>
                     <p className="text-xs text-sys-dim">
-                      {quest.track === "minutes"
-                        ? "Ouvre Lecture pour saisir les minutes."
+                      {quest.track === "minutes" || quest.id === ID.podcast
+                        ? "Ouvre Podcast pour choisir ton épisode."
                         : quest.target
                           ? `Objectif ${quest.target} ${quest.unit ?? ""} · +${quest.xp} XP`
                           : `+${quest.xp} XP`}

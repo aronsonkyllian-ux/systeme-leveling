@@ -14,32 +14,54 @@ import { createInitialState } from "@/lib/defaults";
 import {
   bumpTarget,
   clearQuestDone,
+  clearSession,
   deleteQuest,
   derive,
-  hasPenalty,
-  logReading,
   normalizeState,
   patchPlayer,
   patchSettings,
+  raiseSessionTargets,
   restoreDefaults,
   saveQuestRecord,
   setQuestDone,
+  validateSession,
   withAchievements,
   type Derived,
 } from "@/lib/game";
+import { listenPodcast, skipPodcast, undoPodcast } from "@/lib/podcast";
 import { mergeStates, sameState } from "@/lib/merge";
-import { hasMoneyData, addEarning, addExpense, addSaving, softDeleteById, upsertById } from "@/lib/money";
+import {
+  hasMoneyData,
+  addCryptoBuy,
+  addEarning,
+  addExpense,
+  addSaving,
+  addSavingsGoal,
+  softDeleteById,
+  upsertById,
+} from "@/lib/money";
 import { playChime, playLevel } from "@/lib/sound";
 import { BASE_PATH } from "@/lib/routes";
 import { loadState, saveState } from "@/lib/storage";
 import { frenchAuthError, getSupabase, supabaseConfigured } from "@/lib/supabase";
 import { pullOverwrite, pushOverwrite, syncState } from "@/lib/sync";
-import type { AppState, Book, CategoryBudget, Earning, Expense, FixedExpense, Quest, Rank, Saving } from "@/lib/types";
+import type {
+  AppState,
+  Book,
+  CategoryBudget,
+  CryptoBuy,
+  Earning,
+  Expense,
+  FixedExpense,
+  Quest,
+  Rank,
+  Saving,
+  SavingsGoal,
+} from "@/lib/types";
 
 export type SyncStatus = "local" | "syncing" | "synced" | "offline" | "error";
 
 export type SystemModal =
-  | { id: string; type: "penalty" }
   | { id: string; type: "daily" }
   | { id: string; type: "report"; month: string }
   | { id: string; type: "main"; title: string; xp: number };
@@ -68,7 +90,7 @@ interface GameApi {
   email: string | null;
   configured: boolean;
   modals: SystemModal[];
-  dismissModal: (id: string, action?: "yesterday" | "report") => void;
+  dismissModal: (id: string, action?: "report") => void;
   toasts: SystemToast[];
   dismissToast: (id: string) => void;
   levelUp: LevelEvent | null;
@@ -77,8 +99,13 @@ interface GameApi {
   setReportMonth: (month: string | null) => void;
   complete: (questId: string, value?: number | null) => void;
   uncomplete: (questId: string) => void;
-  logMinutes: (minutes: number) => void;
+  listenPodcast: (id: string) => void;
+  skipPodcast: (id: string) => void;
+  undoPodcast: () => void;
   raiseTarget: (questId: string) => void;
+  validateSession: (values: Record<string, number>) => void;
+  cancelSession: () => void;
+  raiseSessionTargets: () => void;
   saveQuest: (quest: Quest) => void;
   removeQuest: (id: string) => void;
   restoreQuests: () => void;
@@ -96,6 +123,10 @@ interface GameApi {
   setSalary: (month: string, amount: number | null) => void;
   saveSaving: (saving: Saving) => void;
   deleteSaving: (id: string) => void;
+  saveGoal: (goal: SavingsGoal) => void;
+  deleteGoal: (id: string) => void;
+  saveCrypto: (buy: CryptoBuy) => void;
+  deleteCrypto: (id: string) => void;
   saveEarning: (earning: Earning) => void;
   deleteEarning: (id: string) => void;
   saveBook: (book: Book) => void;
@@ -119,9 +150,6 @@ const GameContext = createContext<GameApi | null>(null);
 
 function bootModals(state: AppState, today: string): SystemModal[] {
   const list: SystemModal[] = [];
-  if (hasPenalty(state, today) && state.settings.penaltySeenOn !== today) {
-    list.push({ id: "penalty", type: "penalty" });
-  }
   const prev = previousMonth(today);
   if (
     monthOf(today) !== prev &&
@@ -373,7 +401,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
       email,
       configured: supabaseConfigured(),
       modals: modals.filter((modal) => {
-        if (modal.type === "penalty") return hasPenalty(state, today) && state.settings.penaltySeenOn !== today;
         if (modal.type === "daily") return state.settings.dailyPopupSeenOn !== today;
         if (modal.type === "report") return state.settings.monthReportSeenFor !== modal.month;
         return true;
@@ -381,10 +408,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       dismissModal: (id, action) => {
         const current = modals.find((item) => item.id === id);
         if (!current) return;
-        if (current.type === "penalty") {
-          commit((snapshot) => patchSettings(snapshot, { penaltySeenOn: today }, nowStamp()));
-          if (action === "yesterday") setViewDate(addDays(today, -1));
-        } else if (current.type === "daily") {
+        if (current.type === "daily") {
           commit((snapshot) => patchSettings(snapshot, { dailyPopupSeenOn: today }, nowStamp()));
         } else if (current.type === "report") {
           commit((snapshot) => patchSettings(snapshot, { monthReportSeenFor: current.month }, nowStamp()));
@@ -411,13 +435,40 @@ export function GameProvider({ children }: { children: ReactNode }) {
           detail: "Tu pourras la valider à nouveau.",
         });
       },
-      logMinutes: (minutes) => {
-        const target = state.quests.find((quest) => quest.id === "lecture-minutes")?.target ?? 20;
-        commit((snapshot) => logReading(snapshot, minutes, viewDateRef.current, nowStamp()), {
-          kicker: minutes >= target ? "QUÊTE TERMINÉE" : "PROGRESSION",
-          title: "Lecture",
-        });
-      },
+      validateSession: (values) =>
+        commit((snapshot) => validateSession(snapshot, viewDateRef.current, values, nowStamp()), {
+          kicker: "SÉANCE VALIDÉE",
+          title: "Pompes, abdos, jambes, étirements",
+        }),
+      cancelSession: () =>
+        commit((snapshot) => clearSession(snapshot, viewDateRef.current, nowStamp()), {
+          kicker: "SÉANCE ROUVERTE",
+          title: "Séance du jour",
+          detail: "Tu pourras la valider à nouveau.",
+        }),
+      raiseSessionTargets: () =>
+        commit((snapshot) => raiseSessionTargets(snapshot, nowStamp()), {
+          kicker: "PROGRESSION",
+          title: "Objectifs relevés",
+          detail: "La séance de demain sera un peu plus haute.",
+        }),
+      listenPodcast: (id) =>
+        commit((snapshot) => listenPodcast(snapshot, id, viewDateRef.current, nowStamp()), {
+          kicker: "PODCAST ÉCOUTÉ",
+          title: "Épisode validé",
+        }),
+      skipPodcast: (id) =>
+        commit((snapshot) => skipPodcast(snapshot, id, viewDateRef.current, nowStamp()), {
+          kicker: "PODCAST",
+          title: "Épisode passé",
+          detail: "Le Système en propose un autre.",
+        }),
+      undoPodcast: () =>
+        commit((snapshot) => undoPodcast(snapshot, viewDateRef.current, nowStamp()), {
+          kicker: "PODCAST ROUVERT",
+          title: "Dernier épisode annulé",
+          detail: "Tu pourras le valider à nouveau.",
+        }),
       raiseTarget: (questId) => {
         const quest = state.quests.find((item) => item.id === questId);
         const nextTarget = (quest?.target ?? 0) + (quest?.increment || 1);
@@ -500,6 +551,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
         }),
       deleteSaving: (id) =>
         commit((snapshot) => ({ ...snapshot, savings: softDeleteById(snapshot.savings, id, nowStamp()) })),
+      saveGoal: (goal) =>
+        commit((snapshot) => addSavingsGoal(snapshot, goal), { kicker: "OBJECTIF D'ÉPARGNE", title: goal.name, detail: "Enregistré" }),
+      deleteGoal: (id) =>
+        commit((snapshot) => ({
+          ...snapshot,
+          savingsGoals: softDeleteById(snapshot.savingsGoals, id, nowStamp()),
+        })),
+      saveCrypto: (buy) =>
+        commit((snapshot) => addCryptoBuy(snapshot, buy), {
+          kicker: "ETH",
+          title: "Achat enregistré",
+          detail: "Compté comme un investissement dans le budget du mois.",
+        }),
+      deleteCrypto: (id) =>
+        commit((snapshot) => ({ ...snapshot, cryptoBuys: softDeleteById(snapshot.cryptoBuys, id, nowStamp()) })),
       saveEarning: (earning) =>
         commit(
           (snapshot) =>
@@ -624,7 +690,7 @@ export function BootScreen() {
         <span className="sys-corner br" />
         <p className="sys-kicker">Système</p>
         <h1 className="sys-title mt-2 text-2xl">Initialisation</h1>
-        <p className="mt-3 text-sm text-sys-dim">Connexion à la fenêtre de statut…</p>
+        <p className="mt-3 text-sm text-sys-dim">Chargement de tes quêtes…</p>
       </div>
     </div>
   );

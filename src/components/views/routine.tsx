@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { DaySwitch } from "@/components/day-switch";
 import { QuestForm } from "@/components/quest-form";
 import { useGame } from "@/components/game-provider";
+import { QuestIcon } from "@/components/section-icons";
 import { useGo } from "@/components/go-context";
 import { SystemPanel } from "@/components/system-panel";
 import { isQuestDoneOn, questsFor } from "@/lib/game";
@@ -45,6 +46,7 @@ export function RoutineView() {
               >
                 {done ? "✓" : ""}
               </button>
+              <QuestIcon quest={quest} />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{quest.title}</p>
                 <p className="text-xs text-sys-dim">{detail}</p>
@@ -55,7 +57,7 @@ export function RoutineView() {
         })}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="outline" className="h-11" onClick={() => go("/sport")}>Ouvrir le sport</Button>
-          <Button variant="outline" className="h-11" onClick={() => go("/lecture")}>Ouvrir la lecture</Button>
+          <Button variant="outline" className="h-11" onClick={() => go("/podcast")}>Ouvrir le podcast</Button>
         </div>
       </SystemPanel>
       {creating ? (

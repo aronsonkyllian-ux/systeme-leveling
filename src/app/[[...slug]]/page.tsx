@@ -7,9 +7,11 @@ export function generateStaticParams() {
     { slug: ["sport"] },
     { slug: ["routine"] },
     { slug: ["lecture"] },
+    { slug: ["podcast"] },
     { slug: ["argent"] },
     { slug: ["rapport"] },
     { slug: ["vinted"] },
+    { slug: ["crypto"] },
     { slug: ["principale"] },
     { slug: ["reglages"] },
   ];

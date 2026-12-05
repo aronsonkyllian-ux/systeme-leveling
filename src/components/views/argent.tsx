@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGame } from "@/components/game-provider";
 import { useGo } from "@/components/go-context";
-import { Field, SystemPanel } from "@/components/system-panel";
+import { Field, Meter, SystemPanel } from "@/components/system-panel";
 import { formatEUR, parseAmount } from "@/lib/format";
 import { formatMonth, formatShortDate, monthOf, nowStamp, shiftMonth, uid } from "@/lib/dates";
-import { monthSnapshot } from "@/lib/money";
+import { goalProgress, monthSnapshot } from "@/lib/money";
 import { CATEGORIES, type CategoryBudget, type Expense, type FixedExpense, type Useful } from "@/lib/types";
 
 export function ArgentView() {
@@ -46,18 +46,19 @@ export function ArgentView() {
         </div>
         <p className="sys-rank mt-4 text-4xl text-white">{formatEUR(snapshot.remaining)}</p>
         <p className="text-sm text-sys-dim">
-          {snapshot.salaryMissing ? "Reste à vivre, salaire non saisi." : "Reste à vivre après charges, dépenses et épargne."}
+          {snapshot.salaryMissing ? "Reste à vivre, salaire non saisi." : "Reste à vivre après charges, dépenses, épargne et ETH."}
         </p>
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
           <div><dt className="text-sys-dim">Revenus</dt><dd className="font-mono">{formatEUR(snapshot.income)}</dd></div>
           <div><dt className="text-sys-dim">Charges fixes</dt><dd className="font-mono">{formatEUR(snapshot.fixedTotal)}</dd></div>
           <div><dt className="text-sys-dim">Dépenses</dt><dd className="font-mono">{formatEUR(snapshot.variableTotal)}</dd></div>
           <div><dt className="text-sys-dim">Épargne</dt><dd className="font-mono">{formatEUR(snapshot.savingsTotal)}</dd></div>
+          <div><dt className="text-sys-dim">ETH investi</dt><dd className="font-mono">{formatEUR(snapshot.cryptoTotal)}</dd></div>
         </dl>
         {snapshot.perDay != null && snapshot.daysLeft != null ? (
           <p className="mt-3 text-sm text-sys-dim">
             Environ {formatEUR(snapshot.perDay)} par jour sur {snapshot.daysLeft} jour{snapshot.daysLeft > 1 ? "s" : ""}.
-            Vinted est déjà dans les revenus ({formatEUR(snapshot.earnings)}).
+            Les ventes Vinted ne sont pas comptées ici : c&apos;est un business à part.
           </p>
         ) : null}
       </SystemPanel>
@@ -65,6 +66,7 @@ export function ArgentView() {
       <SalaryBox key={month} month={month} amount={snapshot.salary} />
       <ExpenseBox key={month} month={month} categories={categories} today={month === monthOf(game.today) ? game.today : `${month}-01`} />
       <FixedBox categories={categories} month={month} />
+      <GoalsBox today={game.today} />
       <SavingBox today={game.today} month={month} />
       <BudgetBox categories={categories} />
     </div>
@@ -264,18 +266,109 @@ function FixedBox({ categories, month }: { categories: string[]; month: string }
   );
 }
 
+function GoalsBox({ today }: { today: string }) {
+  const game = useGame();
+  const goals = goalProgress(game.state);
+  const [name, setName] = useState("");
+  const [target, setTarget] = useState("");
+  const [error, setError] = useState("");
+  const [adding, setAdding] = useState<string | null>(null);
+  const [deposit, setDeposit] = useState("");
+
+  return (
+    <SystemPanel kicker="objectifs d'épargne" title="Les sommes que tu vises">
+      {goals.length === 0 ? (
+        <p className="text-sm leading-6 text-sys-dim">
+          Choisis un nom et la somme que tu veux atteindre. La barre se remplit à chaque euro mis de côté pour cet objectif.
+        </p>
+      ) : null}
+      <div className="grid gap-4">
+        {goals.map(({ goal, saved, ratio }) => {
+          const reached = saved >= goal.target && goal.target > 0;
+          return (
+            <div key={goal.id} className="sys-stat">
+              <div className="mb-1 flex items-baseline justify-between gap-2">
+                <p className="font-semibold">{goal.name}</p>
+                <p className="font-mono text-sm text-sys-cyan">{Math.floor(ratio * 100)} %</p>
+              </div>
+              <Meter value={saved} max={goal.target} label={goal.name} />
+              <p className="mt-1 font-mono text-xs text-sys-dim">
+                {formatEUR(saved)} / {formatEUR(goal.target)}
+                {reached ? " · objectif atteint" : ` · il reste ${formatEUR(goal.target - saved)}`}
+              </p>
+              {adding === goal.id ? (
+                <div className="mt-3 flex gap-2">
+                  <Input inputMode="decimal" value={deposit} onChange={(event) => setDeposit(event.target.value)} placeholder="Montant mis de côté" aria-label={`Ajouter à ${goal.name}`} />
+                  <Button
+                    className="h-11"
+                    onClick={() => {
+                      const parsed = parseAmount(deposit);
+                      if (parsed == null || parsed <= 0) return;
+                      game.saveSaving({ id: uid(), date: today, amount: parsed, note: "", goalId: goal.id, updatedAt: nowStamp(), deletedAt: null });
+                      setDeposit("");
+                      setAdding(null);
+                    }}
+                  >
+                    Ajouter
+                  </Button>
+                </div>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button variant="secondary" className="h-11" onClick={() => setAdding(goal.id)}>Mettre de côté</Button>
+                  <Button variant="ghost" className="h-11" onClick={() => game.deleteGoal(goal.id)}>Supprimer</Button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end">
+        <Field label="Nom de l'objectif"><Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Voyage, matelas, 1 000 € de côté…" /></Field>
+        <Field label="Somme visée (€)"><Input inputMode="decimal" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="1000" /></Field>
+        <Button
+          className="h-11"
+          onClick={() => {
+            const parsed = parseAmount(target);
+            if (!name.trim() || parsed == null || parsed <= 0) {
+              setError("Donne un nom et une somme visée.");
+              return;
+            }
+            game.saveGoal({ id: uid(), name: name.trim(), target: parsed, createdOn: today, updatedAt: nowStamp(), deletedAt: null });
+            setName("");
+            setTarget("");
+            setError("");
+          }}
+        >
+          Créer l&apos;objectif
+        </Button>
+      </div>
+      {error ? <p className="mt-2 text-sm text-sys-danger">{error}</p> : null}
+    </SystemPanel>
+  );
+}
+
 function SavingBox({ today, month }: { today: string; month: string }) {
   const game = useGame();
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [date, setDate] = useState(today);
+  const [goalId, setGoalId] = useState("");
   const [error, setError] = useState("");
   const rows = game.state.savings.filter((item) => !item.deletedAt && item.date.startsWith(month));
+  const goals = goalProgress(game.state);
 
   return (
     <SystemPanel kicker="épargne" title="Mis de côté">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Montant"><Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} /></Field>
+        <Field label="Pour quel objectif ?">
+          <select className="sys-select h-11 border px-3" value={goalId} onChange={(event) => setGoalId(event.target.value)}>
+            <option value="">Sans objectif précis</option>
+            {goals.map((row) => (
+              <option key={row.goal.id} value={row.goal.id}>{row.goal.name}</option>
+            ))}
+          </select>
+        </Field>
         <Field label="Date"><Input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></Field>
         <Field label="Note"><Input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Livret, virement…" /></Field>
       </div>
@@ -288,7 +381,7 @@ function SavingBox({ today, month }: { today: string; month: string }) {
             setError("Indique un montant.");
             return;
           }
-          game.saveSaving({ id: uid(), date, amount: parsed, note: note.trim(), updatedAt: nowStamp(), deletedAt: null });
+          game.saveSaving({ id: uid(), date, amount: parsed, note: note.trim(), goalId: goalId || null, updatedAt: nowStamp(), deletedAt: null });
           setAmount("");
           setNote("");
           setError("");
@@ -300,7 +393,11 @@ function SavingBox({ today, month }: { today: string; month: string }) {
         <div key={row.id} className="sys-row">
           <div className="min-w-0 flex-1">
             <p className="font-medium">{formatEUR(row.amount)}</p>
-            <p className="text-xs text-sys-dim">{row.date} {row.note ? `· ${row.note}` : ""}</p>
+            <p className="text-xs text-sys-dim">
+              {row.date}
+              {row.goalId ? ` · ${goals.find((item) => item.goal.id === row.goalId)?.goal.name ?? "Objectif supprimé"}` : ""}
+              {row.note ? ` · ${row.note}` : ""}
+            </p>
           </div>
           <Button variant="ghost" className="h-11" onClick={() => game.deleteSaving(row.id)}>Retirer</Button>
         </div>

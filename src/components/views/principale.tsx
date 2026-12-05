@@ -25,7 +25,7 @@ export function PrincipaleView() {
       >
         <p className="text-sm leading-6 text-sys-dim">
           Un an pour devenir plus fort et plus riche. Ces quêtes se remplissent toutes seules à partir des quêtes
-          quotidiennes, de l&apos;épargne et des livres. Tu peux changer l&apos;objectif.
+          quotidiennes, de l&apos;épargne et des podcasts écoutés. Tu peux changer l&apos;objectif.
         </p>
       </SystemPanel>
       {quests.map((quest) => {

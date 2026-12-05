@@ -52,11 +52,11 @@ function corner(png, x, y, size, thickness, color, right, bottom) {
 
 function render(size, maskable) {
   const png = new PNG({ width: size, height: size });
-  const bg = [4, 12, 24, 255];
-  const panel = [8, 28, 52, 255];
-  const cyan = [138, 232, 255, 255];
-  const dim = [46, 120, 160, 255];
-  const white = [236, 249, 255, 255];
+  const bg = [7, 6, 13, 255];
+  const panel = [22, 14, 42, 255];
+  const cyan = [167, 139, 250, 255];
+  const dim = [91, 60, 160, 255];
+  const white = [237, 233, 254, 255];
   fill(png, bg);
   const margin = Math.round(size * (maskable ? 0.2 : 0.09));
   const x = margin;
@@ -85,7 +85,7 @@ function render(size, maskable) {
   }
   const barY = y + h - Math.round(h * 0.16);
   const barH = Math.max(4, Math.round(size * 0.03));
-  fillRect(png, x + Math.round(w * 0.1), barY, Math.round(w * 0.8), barH, [16, 48, 78, 255]);
+  fillRect(png, x + Math.round(w * 0.1), barY, Math.round(w * 0.8), barH, [40, 24, 80, 255]);
   fillRect(png, x + Math.round(w * 0.1), barY, Math.round(w * 0.48), barH, cyan);
   return PNG.sync.write(png);
 }

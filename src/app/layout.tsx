@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     default: "Système — Kyllian",
     template: "%s — Système",
   },
-  description: "Fenêtre de statut personnelle. Quêtes, sport, lecture, argent et Vinted.",
+  description: "Le Système personnel de Kyllian. Quêtes, sport, podcast, argent et Vinted.",
   applicationName: "Système",
   manifest: "/systeme-leveling/manifest.webmanifest",
   robots: { index: false, follow: false },
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04101c",
+  themeColor: "#07060d",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

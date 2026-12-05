@@ -1,6 +1,6 @@
 # Système
 
-Fenêtre de statut personnelle pour Kyllian, dans l'esprit des écrans bleus de *Solo Leveling*. Quêtes quotidiennes, sport léger, routine du matin, lecture, argent et ventes Vinted. L'interface est en français. L'application s'installe comme une application Chrome, fonctionne hors ligne, et peut synchroniser le PC et le téléphone.
+Le Système personnel de Kyllian, dans l'esprit des écrans bleus de *Solo Leveling*. Quêtes quotidiennes, sport léger, routine du matin, lecture, argent et ventes Vinted. L'interface est en français. L'application s'installe comme une application Chrome, fonctionne hors ligne, et peut synchroniser le PC et le téléphone.
 
 Adresse publique, une fois GitHub Pages activé : [https://aronsonkyllian-ux.github.io/systeme-leveling/](https://aronsonkyllian-ux.github.io/systeme-leveling/).
 

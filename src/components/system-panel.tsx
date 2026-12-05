@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Progress } from "@/components/ui/progress";
+import { iconForKicker } from "@/components/section-icons";
 
 export function SystemPanel({
   kicker,
@@ -17,6 +18,7 @@ export function SystemPanel({
   className?: string;
   children: ReactNode;
 }) {
+  const icon = iconForKicker(kicker);
   return (
     <section
       className={cn(
@@ -31,10 +33,17 @@ export function SystemPanel({
       <span className="sys-corner bl" />
       <span className="sys-corner br" />
       {(kicker || title || action) && (
-        <header className="mb-3 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            {kicker ? <p className="sys-kicker">[ {kicker} ]</p> : null}
-            {title ? <h2 className="sys-title mt-1">{title}</h2> : null}
+        <header className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            {icon ? (
+              <span className="sys-icon" aria-hidden="true">
+                {icon}
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              {kicker ? <p className="sys-kicker">{kicker}</p> : null}
+              {title ? <h2 className="sys-title mt-0.5">{title}</h2> : null}
+            </div>
           </div>
           {action}
         </header>

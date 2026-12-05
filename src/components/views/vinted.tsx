@@ -6,16 +6,16 @@ import { Input } from "@/components/ui/input";
 import { DaySwitch } from "@/components/day-switch";
 import { QuestForm } from "@/components/quest-form";
 import { useGame } from "@/components/game-provider";
-import { useGo } from "@/components/go-context";
+import { QuestIcon } from "@/components/section-icons";
 import { Field, SystemPanel } from "@/components/system-panel";
 import { formatEUR, parseAmount } from "@/lib/format";
 import { formatShortDate, monthOf, nowStamp, uid } from "@/lib/dates";
 import { isQuestDoneOn, questsFor } from "@/lib/game";
+import { earningsStats } from "@/lib/money";
 import type { Quest } from "@/lib/types";
 
 export function VintedView() {
   const game = useGame();
-  const go = useGo();
   const quests = questsFor(game.state, "vinted", "daily");
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Quest | null>(null);
@@ -26,8 +26,7 @@ export function VintedView() {
   const rows = game.state.earnings
     .filter((item) => !item.deletedAt && item.date.startsWith(month))
     .sort((a, b) => b.date.localeCompare(a.date));
-  const monthTotal = rows.reduce((sum, item) => sum + item.amount, 0);
-  const dayTotal = rows.filter((item) => item.date === game.viewDate).reduce((sum, item) => sum + item.amount, 0);
+  const stats = earningsStats(game.state, game.viewDate);
 
   return (
     <div className="grid gap-4">
@@ -38,16 +37,21 @@ export function VintedView() {
       >
         <DaySwitch />
         <p className="mt-3 text-sm leading-6 text-sys-dim">
-          Publier, remonter, répondre, expédier. Les gains du jour rejoignent les revenus du mois dans Argent.
+          Publier, remonter, répondre, expédier. C&apos;est un business à part : ces ventes ne sont pas comptées dans ton budget du mois.
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="border border-cyan-200/30 p-3">
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="sys-stat">
             <p className="sys-kicker">Aujourd&apos;hui</p>
-            <p className="font-mono text-2xl">{formatEUR(dayTotal)}</p>
+            <p className="font-mono text-xl">{formatEUR(stats.day)}</p>
           </div>
-          <div className="border border-cyan-200/30 p-3">
+          <div className="sys-stat">
             <p className="sys-kicker">Mois</p>
-            <p className="font-mono text-2xl">{formatEUR(monthTotal)}</p>
+            <p className="font-mono text-xl">{formatEUR(stats.month)}</p>
+            <p className="text-xs text-sys-dim">{stats.monthCount} vente{stats.monthCount > 1 ? "s" : ""}</p>
+          </div>
+          <div className="sys-stat">
+            <p className="sys-kicker">Total</p>
+            <p className="font-mono text-xl">{formatEUR(stats.total)}</p>
           </div>
         </div>
       </SystemPanel>
@@ -65,6 +69,7 @@ export function VintedView() {
               >
                 {done ? "✓" : ""}
               </button>
+              <QuestIcon quest={quest} />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{quest.title}</p>
                 <p className="text-xs text-sys-dim">{quest.description}</p>
@@ -119,9 +124,6 @@ export function VintedView() {
             <Button variant="ghost" className="h-11" onClick={() => game.deleteEarning(row.id)}>Retirer</Button>
           </div>
         ))}
-        <Button variant="outline" className="mt-3 h-11" onClick={() => go("/argent")}>
-          Voir dans Argent
-        </Button>
       </SystemPanel>
       {creating ? (
         <QuestForm open onOpenChange={setCreating} preset={{ module: "vinted", kind: "daily", stat: "richesse", xp: 14 }} />

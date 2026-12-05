@@ -93,7 +93,7 @@ export function ReglagesView() {
               <Button variant="secondary" className="h-11" onClick={() => setConfirm("pull")}>Récupérer le coffre</Button>
             </div>
             {confirm ? (
-              <div className="border border-cyan-200/40 p-3">
+              <div className="sys-stat">
                 <p className="text-sm">
                   {confirm === "push"
                     ? "Le coffre distant sera remplacé par les données de cet appareil."
@@ -174,7 +174,7 @@ export function ReglagesView() {
       <SystemPanel kicker="sauvegarde" title="Fichier et modèles">
         <div className="flex flex-wrap gap-2">
           <Button className="h-11" onClick={game.exportJson}>Exporter JSON</Button>
-          <label className="inline-flex h-11 cursor-pointer items-center border border-cyan-200/40 px-4 text-sm">
+          <label className="inline-flex h-11 cursor-pointer items-center rounded-lg border border-cyan-200/40 px-4 text-sm">
             Importer JSON
             <input
               type="file"

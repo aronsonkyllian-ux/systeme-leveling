@@ -6,6 +6,7 @@ export type ModuleId =
   | "sport"
   | "routine"
   | "lecture"
+  | "podcast"
   | "argent"
   | "vinted"
   | "principale"
@@ -15,7 +16,7 @@ export type QuestKind = "daily" | "main";
 
 export type Track = "check" | "reps" | "minutes";
 
-export type Metric = "sport-days" | "savings-eur" | "books" | "routine-days";
+export type Metric = "sport-days" | "savings-eur" | "books" | "routine-days" | "podcasts";
 
 export type Useful = "utile" | "inutile" | "neutre";
 
@@ -101,11 +102,23 @@ export interface Salary {
   deletedAt: string | null;
 }
 
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  /** Somme visée, choisie par le joueur. */
+  target: number;
+  createdOn: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
 export interface Saving {
   id: string;
   date: string;
   amount: number;
   note: string;
+  /** Objectif d'épargne auquel cette somme est rattachée, s'il y en a un. */
+  goalId?: string | null;
   updatedAt: string;
   deletedAt: string | null;
 }
@@ -116,6 +129,30 @@ export interface Earning {
   date: string;
   amount: number;
   note: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface CryptoBuy {
+  id: string;
+  asset: "ETH";
+  date: string;
+  /** Total dépensé en euros, frais compris. */
+  amountEur: number;
+  /** Quantité d'ETH reçue. */
+  quantity: number;
+  /** Frais en euros, déjà inclus dans le montant. */
+  fee: number | null;
+  note: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface PodcastLogEntry {
+  /** Identifiant de l'épisode (vidéo YouTube), ou « show:… » pour un épisode de secours. */
+  id: string;
+  status: "listened" | "skipped";
+  date: string;
   updatedAt: string;
   deletedAt: string | null;
 }
@@ -156,8 +193,11 @@ export interface AppState {
   expenses: Expense[];
   salaries: Salary[];
   savings: Saving[];
+  savingsGoals: SavingsGoal[];
   earnings: Earning[];
+  cryptoBuys: CryptoBuy[];
   books: Book[];
+  podcastLog: PodcastLogEntry[];
   categoryBudgets: CategoryBudget[];
   achievements: Achievement[];
 }
@@ -174,6 +214,7 @@ export const MODULE_LABELS: Record<ModuleId, string> = {
   sport: "Sport",
   routine: "Routine du matin",
   lecture: "Lecture",
+  podcast: "Podcast",
   argent: "Argent",
   vinted: "Vinted",
   principale: "Quête principale",
@@ -193,10 +234,16 @@ export const CATEGORIES = [
   "Autre",
 ] as const;
 
+/** Points retirés pour chaque jour dont la séance de sport n'a pas été validée. */
+export const SESSION_PENALTY_XP = 20;
+
 export const MAIN_DEADLINE = "2027-12-31";
 
 export const ID = {
   pompes: "sport-pompes",
+  abdos: "sport-abdos",
+  jambes: "sport-jambes",
+  etirements: "sport-etirements",
   squats: "sport-squats",
   gainage: "sport-gainage",
   lombaires: "sport-lombaires",
@@ -208,6 +255,8 @@ export const ID = {
   exos: "routine-exos",
   lectureRoutine: "routine-lecture",
   minutes: "lecture-minutes",
+  podcast: "podcast-ecoute",
+  podcastMain: "main-podcast",
   depenses: "argent-depenses",
   publier: "vinted-publier",
   remonter: "vinted-remonter",

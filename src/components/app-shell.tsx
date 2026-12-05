@@ -7,14 +7,14 @@ import { Chrome } from "@/components/chrome";
 import { SystemPopups } from "@/components/popups";
 import { stripBase, titleForView, viewFromPath, withBase } from "@/lib/routes";
 import { ArgentView } from "@/components/views/argent";
-import { LectureView } from "@/components/views/lecture";
+import { PodcastView } from "@/components/views/podcast";
 import { PrincipaleView } from "@/components/views/principale";
 import { QuetesView } from "@/components/views/quetes";
 import { RapportView } from "@/components/views/rapport";
 import { ReglagesView } from "@/components/views/reglages";
 import { RoutineView } from "@/components/views/routine";
 import { SportView } from "@/components/views/sport";
-import { StatutView } from "@/components/views/statut";
+import { CryptoView } from "@/components/views/crypto";
 import { VintedView } from "@/components/views/vinted";
 import { SystemPanel } from "@/components/system-panel";
 import { Button } from "@/components/ui/button";
@@ -58,21 +58,21 @@ function Ready({ path, go }: { path: string | null; go: (href: string) => void }
   return (
     <Chrome path={path}>
       <SystemPopups />
-      {view === "statut" ? <StatutView /> : null}
       {view === "quetes" ? <QuetesView /> : null}
       {view === "sport" ? <SportView /> : null}
       {view === "routine" ? <RoutineView /> : null}
-      {view === "lecture" ? <LectureView /> : null}
+      {view === "podcast" ? <PodcastView /> : null}
       {view === "argent" ? <ArgentView /> : null}
       {view === "rapport" ? <RapportView /> : null}
       {view === "vinted" ? <VintedView /> : null}
+      {view === "crypto" ? <CryptoView /> : null}
       {view === "principale" ? <PrincipaleView /> : null}
       {view === "reglages" ? <ReglagesView /> : null}
       {view === "inconnu" ? (
         <SystemPanel kicker="fréquence inconnue" title="Cette voie n'existe pas.">
           <p className="text-sm text-sys-dim">Le Système ne reconnaît pas cette adresse.</p>
           <Button className="mt-4 h-11" onClick={() => go("/")}>
-            Retour au statut
+            Retour aux quêtes
           </Button>
         </SystemPanel>
       ) : null}

@@ -1,7 +1,8 @@
 import { addDays } from "@/lib/dates";
-import { buildDefaultQuests, createInitialState } from "@/lib/defaults";
+import { buildDefaultQuests, buildPodcastQuests, buildSessionQuests, createInitialState } from "@/lib/defaults";
 import {
   ID,
+  SESSION_PENALTY_XP,
   STAT_LABELS,
   type AppState,
   type Completion,
@@ -105,10 +106,73 @@ export function isSuccessfulDay(state: AppState, date: string): boolean {
   return required.every((quest) => isQuestDoneOn(state, quest, date));
 }
 
-export function hasPenalty(state: AppState, today: string): boolean {
-  const yesterday = addDays(today, -1);
-  if (yesterday < state.player.startedOn) return false;
-  return !isSuccessfulDay(state, yesterday);
+/** Les blocs de la séance du jour : quêtes Sport quotidiennes à répétitions et obligatoires. */
+export function sportBlocks(state: AppState, date?: string): Quest[] {
+  return livingQuests(state)
+    .filter(
+      (quest) =>
+        quest.module === "sport" &&
+        quest.kind === "daily" &&
+        quest.track === "reps" &&
+        quest.required &&
+        (date === undefined || appliesOn(quest, date)),
+    )
+    .sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title, "fr"));
+}
+
+export function isSessionDone(state: AppState, date: string): boolean {
+  const blocks = sportBlocks(state, date);
+  if (blocks.length === 0) return false;
+  return blocks.every((quest) => isQuestDoneOn(state, quest, date));
+}
+
+/**
+ * Jours passés (aujourd'hui exclu) dont la séance n'a pas été validée.
+ * Calculé à partir des validations : rien n'est stocké, donc rien ne peut être compté deux fois
+ * et valider un ancien jour retire sa pénalité.
+ */
+export function missedSessionDays(state: AppState, today: string): string[] {
+  const blocks = sportBlocks(state);
+  if (blocks.length === 0) return [];
+  const first = blocks.map((quest) => quest.createdOn).sort()[0];
+  let cursor = first > state.player.startedOn ? first : state.player.startedOn;
+  const missed: string[] = [];
+  for (let guard = 0; guard < 1000 && cursor < today; guard += 1) {
+    if (sportBlocks(state, cursor).length > 0 && !isSessionDone(state, cursor)) missed.push(cursor);
+    cursor = addDays(cursor, 1);
+  }
+  return missed;
+}
+
+export function sessionPenaltyXp(state: AppState, today: string): number {
+  return missedSessionDays(state, today).length * SESSION_PENALTY_XP;
+}
+
+export function validateSession(
+  state: AppState,
+  date: string,
+  values: Record<string, number>,
+  now: string,
+): AppState {
+  let next = state;
+  for (const block of sportBlocks(state)) {
+    next = setQuestDone(next, block.id, date, values[block.id] ?? block.target ?? 1, now);
+  }
+  return next;
+}
+
+export function clearSession(state: AppState, date: string, now: string): AppState {
+  let next = state;
+  for (const block of sportBlocks(state)) next = clearQuestDone(next, block.id, date, now);
+  return next;
+}
+
+export function raiseSessionTargets(state: AppState, now: string): AppState {
+  let next = state;
+  for (const block of sportBlocks(state)) {
+    if (block.progressive) next = bumpTarget(next, block.id, now);
+  }
+  return next;
 }
 
 export function computeStreak(state: AppState, today: string): number {
@@ -154,6 +218,13 @@ export function mainProgress(state: AppState, quest: Quest, today: string): { cu
       .reduce((sum, item) => sum + item.amount, 0);
     return { current: Math.round(current * 100) / 100, target };
   }
+  if (quest.metric === "podcasts") {
+    const deadline = quest.deadline ?? end;
+    const current = (state.podcastLog ?? []).filter(
+      (entry) => !entry.deletedAt && entry.status === "listened" && entry.date >= start && entry.date <= deadline,
+    ).length;
+    return { current, target };
+  }
   if (quest.metric === "books") {
     const deadline = quest.deadline ?? end;
     const current = state.books.filter((book) => {
@@ -186,7 +257,7 @@ export interface Derived {
   title: string;
   stats: Record<StatKey, number>;
   streak: number;
-  penalty: boolean;
+  penaltyXp: number;
   requiredTotal: number;
   requiredDone: number;
   power: number;
@@ -219,6 +290,9 @@ export function derive(state: AppState, today: string): Derived {
     if (quest?.stat && quest.statGain) stats[quest.stat] += quest.statGain;
   }
 
+  const penaltyXp = sessionPenaltyXp(state, today);
+  xp = Math.max(0, xp - penaltyXp);
+
   const { level, into, need } = levelFromTotalXp(xp);
   const rank = rankForLevel(level);
   const required = requiredDailies(state, today);
@@ -234,7 +308,7 @@ export function derive(state: AppState, today: string): Derived {
     title: titleFor(state, rank),
     stats,
     streak: computeStreak(state, today),
-    penalty: hasPenalty(state, today),
+    penaltyXp,
     requiredTotal: required.length,
     requiredDone,
     power,
@@ -277,12 +351,6 @@ export function clearQuestDone(state: AppState, questId: string, date: string, n
       item.id === id ? { ...item, deletedAt: now, updatedAt: now } : item,
     ),
   };
-}
-
-export function logReading(state: AppState, minutes: number, date: string, now: string): AppState {
-  let next = setQuestDone(state, ID.minutes, date, minutes, now);
-  if (minutes >= 10) next = setQuestDone(next, ID.lectureRoutine, date, null, now);
-  return next;
 }
 
 export function saveQuestRecord(state: AppState, quest: Quest): AppState {
@@ -370,12 +438,80 @@ export function rewardLabel(quest: Quest, completion?: Completion): string {
   return `+${gain.xp} XP${stat}`;
 }
 
+const SPORT_MIGRATION_STAMP = "2026-12-05T09:00:00.000Z";
+const SPORT_MIGRATION_DAY = "2026-12-06";
+const OLD_SPORT_IDS = [ID.squats, ID.gainage, ID.lombaires, ID.curls];
+
+const OLD_TEXTS: Record<string, [string, string]> = {
+  [ID.pompes]: [
+    "Mains au sol, corps gainé. Quelques répétitions propres suffisent.",
+    "Total de la journée, à faire d'un coup ou en plusieurs fois. Sur les genoux si c'est trop dur.",
+  ],
+  [ID.exos]: [
+    "La séance courte. Le détail des répétitions se valide dans Sport.",
+    "Un petit mouvement au réveil. La séance du jour se valide dans Sport.",
+  ],
+  [ID.gains]: [
+    "Même 0 €. Le montant rejoint les revenus du mois dans Argent.",
+    "Même 0 €. Les ventes Vinted restent à part du budget du mois.",
+  ],
+};
+
+/**
+ * Passe les anciennes données à la séance Pompes / Abdos / Jambes / Étirements.
+ * Idempotent : ne fait rien dès que le bloc « Jambes » existe (même supprimé).
+ * Les anciennes validations restent, donc l'XP déjà gagné aussi.
+ */
+export function migrateSport(state: AppState): AppState {
+  if (state.quests.some((quest) => quest.id === ID.jambes)) return state;
+  const stamp = SPORT_MIGRATION_STAMP;
+  const start = SPORT_MIGRATION_DAY > state.player.startedOn ? SPORT_MIGRATION_DAY : state.player.startedOn;
+  let quests = state.quests.map((quest) => {
+    if (OLD_SPORT_IDS.includes(quest.id as (typeof OLD_SPORT_IDS)[number]) && !quest.deletedAt) {
+      return { ...quest, deletedAt: stamp, updatedAt: stamp };
+    }
+    // Pompes reste le même bloc, mais la séance (et sa pénalité) ne démarre qu'à la date de migration.
+    if (quest.id === ID.pompes) {
+      const text = OLD_TEXTS[ID.pompes];
+      const description = quest.description === text[0] ? text[1] : quest.description;
+      return { ...quest, description, createdOn: start > quest.createdOn ? start : quest.createdOn, updatedAt: stamp };
+    }
+    const text = OLD_TEXTS[quest.id];
+    if (text && quest.description === text[0]) return { ...quest, description: text[1], updatedAt: stamp };
+    return quest;
+  });
+  const known = new Set(quests.map((quest) => quest.id));
+  for (const fresh of buildSessionQuests(start, stamp)) {
+    if (!known.has(fresh.id)) quests = [...quests, fresh];
+  }
+  return { ...state, quests };
+}
+
+/**
+ * Remplace la lecture par le Podcast : les quêtes de lecture et la bibliothèque sont retirées
+ * (les livres déjà terminés gardent leur XP). Idempotent : s'arrête dès que la quête Podcast existe.
+ */
+export function migratePodcast(state: AppState): AppState {
+  if (state.quests.some((quest) => quest.id === ID.podcast)) return state;
+  const stamp = SPORT_MIGRATION_STAMP;
+  const start = SPORT_MIGRATION_DAY > state.player.startedOn ? SPORT_MIGRATION_DAY : state.player.startedOn;
+  const retired: string[] = [ID.minutes, ID.lectureRoutine, ID.biblio];
+  let quests = state.quests.map((quest) =>
+    retired.includes(quest.id) && !quest.deletedAt ? { ...quest, deletedAt: stamp, updatedAt: stamp } : quest,
+  );
+  const known = new Set(quests.map((quest) => quest.id));
+  for (const fresh of buildPodcastQuests(start, stamp)) {
+    if (!known.has(fresh.id)) quests = [...quests, fresh];
+  }
+  return { ...state, quests };
+}
+
 export function normalizeState(raw: unknown, today: string): AppState {
   const base = createInitialState(today);
   if (!raw || typeof raw !== "object") return base;
   const source = raw as Partial<AppState>;
   const list = <T>(value: unknown, fallback: T[]): T[] => (Array.isArray(value) ? (value as T[]) : fallback);
-  return {
+  return migratePodcast(migrateSport({
     version: 1,
     player: { ...base.player, ...(source.player ?? {}) },
     settings: { ...base.settings, ...(source.settings ?? {}) },
@@ -385,11 +521,14 @@ export function normalizeState(raw: unknown, today: string): AppState {
     expenses: list(source.expenses, []),
     salaries: list(source.salaries, []),
     savings: list(source.savings, []),
+    savingsGoals: list(source.savingsGoals, []),
     earnings: list(source.earnings, []),
+    cryptoBuys: list(source.cryptoBuys, []),
     books: list(source.books, []),
+    podcastLog: list(source.podcastLog, []),
     categoryBudgets: list(source.categoryBudgets, []),
     achievements: list(source.achievements, []),
-  };
+  }));
 }
 
 export type { Metric };

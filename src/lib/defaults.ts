@@ -27,7 +27,8 @@ function quest(
   };
 }
 
-export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
+/** Les 4 blocs de la séance du jour : pompes, abdos, jambes, étirements. */
+export function buildSessionQuests(startedOn: string, stamp: string): Quest[] {
   return [
     quest(
       {
@@ -36,7 +37,7 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
         kind: "daily",
         track: "reps",
         title: "Pompes",
-        description: "Mains au sol, corps gainé. Quelques répétitions propres suffisent.",
+        description: "Total de la journée, à faire d'un coup ou en plusieurs fois. Sur les genoux si c'est trop dur.",
         xp: 16,
         stat: "force",
         statGain: 1,
@@ -52,14 +53,14 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
     ),
     quest(
       {
-        id: ID.squats,
+        id: ID.abdos,
         module: "sport",
         kind: "daily",
         track: "reps",
-        title: "Squats",
-        description: "Pieds largeur d'épaules, descente contrôlée.",
+        title: "Abdos",
+        description: "Crunchs au sol ou relevés de buste sur la chaise romaine. Total de la journée.",
         xp: 16,
-        stat: "force",
+        stat: "endurance",
         statGain: 1,
         target: 15,
         unit: "répétitions",
@@ -73,18 +74,18 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
     ),
     quest(
       {
-        id: ID.gainage,
+        id: ID.jambes,
         module: "sport",
         kind: "daily",
         track: "reps",
-        title: "Gainage",
-        description: "Avant-bras au sol, corps aligné. L'objectif est en secondes.",
+        title: "Jambes",
+        description: "Squats, un haltère de 5 kg dans chaque main quand c'est devenu facile. Total de la journée.",
         xp: 16,
-        stat: "endurance",
+        stat: "force",
         statGain: 1,
-        target: 30,
-        unit: "secondes",
-        increment: 5,
+        target: 15,
+        unit: "répétitions",
+        increment: 3,
         required: true,
         progressive: true,
         sort: 30,
@@ -94,18 +95,18 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
     ),
     quest(
       {
-        id: ID.lombaires,
+        id: ID.etirements,
         module: "sport",
         kind: "daily",
         track: "reps",
-        title: "Extensions lombaires",
-        description: "Sur la chaise romaine, dos gainé, sans à-coups.",
-        xp: 16,
+        title: "Étirements",
+        description: "Dos, jambes, épaules. Cinq minutes calmes pour finir la séance.",
+        xp: 12,
         stat: "endurance",
         statGain: 1,
-        target: 10,
-        unit: "répétitions",
-        increment: 2,
+        target: 5,
+        unit: "minutes",
+        increment: 1,
         required: true,
         progressive: true,
         sort: 40,
@@ -113,27 +114,54 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
       startedOn,
       stamp,
     ),
+  ];
+}
+
+/** Quête quotidienne Podcast (remplace la lecture) et sa quête principale. */
+export function buildPodcastQuests(startedOn: string, stamp: string): Quest[] {
+  return [
     quest(
       {
-        id: ID.curls,
-        module: "sport",
+        id: ID.podcast,
+        module: "podcast",
         kind: "daily",
-        track: "reps",
-        title: "Curls haltères 5 kg",
-        description: "Un haltère de 5 kg dans chaque main, ou en alterné.",
-        xp: 16,
-        stat: "force",
+        track: "check",
+        title: "Écouter un épisode",
+        description: "Un épisode suffit pour la journée. Le Système te propose le suivant dès que tu valides.",
+        xp: 20,
+        stat: "intelligence",
         statGain: 1,
-        target: 10,
-        unit: "répétitions",
-        increment: 2,
         required: true,
-        progressive: true,
-        sort: 50,
+        sort: 10,
       },
       startedOn,
       stamp,
     ),
+    quest(
+      {
+        id: ID.podcastMain,
+        module: "principale",
+        kind: "main",
+        track: "check",
+        title: "L'esprit affûté",
+        description: "Écoute 150 épisodes de podcast d'ici le 31 décembre 2027. Chaque épisode que tu valides compte.",
+        xp: 220,
+        stat: "intelligence",
+        statGain: 4,
+        metric: "podcasts",
+        goalTarget: 150,
+        deadline: MAIN_DEADLINE,
+        sort: 30,
+      },
+      startedOn,
+      stamp,
+    ),
+  ];
+}
+
+export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
+  return [
+    ...buildSessionQuests(startedOn, stamp),
     quest(
       {
         id: ID.shaker,
@@ -209,7 +237,7 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
         kind: "daily",
         track: "check",
         title: "Exercices du matin",
-        description: "La séance courte. Le détail des répétitions se valide dans Sport.",
+        description: "Un petit mouvement au réveil. La séance du jour se valide dans Sport.",
         xp: 12,
         stat: "force",
         statGain: 1,
@@ -219,44 +247,7 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
       startedOn,
       stamp,
     ),
-    quest(
-      {
-        id: ID.lectureRoutine,
-        module: "routine",
-        kind: "daily",
-        track: "check",
-        title: "10 min de lecture",
-        description: "Se coche aussi tout seul dès 10 minutes enregistrées dans Lecture.",
-        xp: 12,
-        stat: "intelligence",
-        statGain: 1,
-        required: true,
-        sort: 50,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.minutes,
-        module: "lecture",
-        kind: "daily",
-        track: "minutes",
-        title: "Lire ou apprendre",
-        description: "Pages, cours, fiche. Ce qui compte, c'est le temps réellement passé.",
-        xp: 20,
-        stat: "intelligence",
-        statGain: 1,
-        target: 20,
-        unit: "minutes",
-        increment: 5,
-        required: true,
-        progressive: true,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
+    ...buildPodcastQuests(startedOn, stamp).filter((item) => item.kind === "daily"),
     quest(
       {
         id: ID.depenses,
@@ -349,7 +340,7 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
         kind: "daily",
         track: "check",
         title: "Saisir les gains du jour",
-        description: "Même 0 €. Le montant rejoint les revenus du mois dans Argent.",
+        description: "Même 0 €. Les ventes Vinted restent à part du budget du mois.",
         xp: 12,
         stat: "richesse",
         statGain: 1,
@@ -399,25 +390,7 @@ export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
       startedOn,
       stamp,
     ),
-    quest(
-      {
-        id: ID.biblio,
-        module: "principale",
-        kind: "main",
-        track: "check",
-        title: "La bibliothèque",
-        description: "Termine 12 livres d'ici le 31 décembre 2027.",
-        xp: 220,
-        stat: "intelligence",
-        statGain: 4,
-        metric: "books",
-        goalTarget: 12,
-        deadline: MAIN_DEADLINE,
-        sort: 30,
-      },
-      startedOn,
-      stamp,
-    ),
+    ...buildPodcastQuests(startedOn, stamp).filter((item) => item.kind === "main"),
     quest(
       {
         id: ID.discipline,
@@ -465,8 +438,11 @@ export function createInitialState(today: string, stamp = `${today}T12:00:00.000
     expenses: [],
     salaries: [],
     savings: [],
+    savingsGoals: [],
     earnings: [],
+    cryptoBuys: [],
     books: [],
+    podcastLog: [],
     categoryBudgets: [],
     achievements: [],
   };

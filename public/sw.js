@@ -1,6 +1,6 @@
 const BASE = "/systeme-leveling";
-const CACHE = "systeme-shell-v4";
-const PAGES = ["/", "/quetes/", "/sport/", "/routine/", "/lecture/", "/argent/", "/rapport/", "/vinted/", "/principale/", "/reglages/"].map(
+const CACHE = "systeme-shell-v5";
+const PAGES = ["/", "/quetes/", "/sport/", "/routine/", "/argent/", "/rapport/", "/vinted/", "/crypto/", "/podcast/", "/lecture/", "/principale/", "/reglages/"].map(
   (page) => `${BASE}${page}`,
 );
 const CORE = [

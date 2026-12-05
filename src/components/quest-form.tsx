@@ -23,6 +23,7 @@ const METRICS: { id: Metric; label: string }[] = [
   { id: "sport-days", label: "Jours de sport" },
   { id: "routine-days", label: "Jours de routine" },
   { id: "savings-eur", label: "Épargne (€)" },
+  { id: "podcasts", label: "Podcasts écoutés" },
   { id: "books", label: "Livres terminés" },
 ];
 

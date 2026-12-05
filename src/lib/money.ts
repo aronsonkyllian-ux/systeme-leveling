@@ -2,7 +2,7 @@ import { daysInMonth, monthOf } from "@/lib/dates";
 import { formatEUR, formatPercent, roundMoney } from "@/lib/format";
 import { ID } from "@/lib/types";
 import { setQuestDone } from "@/lib/game";
-import type { AppState, Earning, Expense, FixedExpense, Saving } from "@/lib/types";
+import type { AppState, CryptoBuy, Earning, Expense, FixedExpense, Saving, SavingsGoal } from "@/lib/types";
 
 export interface CategorySpend {
   category: string;
@@ -15,11 +15,11 @@ export interface MonthSnapshot {
   month: string;
   salary: number | null;
   salaryMissing: boolean;
-  earnings: number;
   income: number;
   fixedTotal: number;
   variableTotal: number;
   savingsTotal: number;
+  cryptoTotal: number;
   remaining: number;
   byCategory: CategorySpend[];
   useless: Expense[];
@@ -62,19 +62,17 @@ export function fixedApplies(expense: FixedExpense, month: string): boolean {
 export function monthSnapshot(state: AppState, month: string, today: string): MonthSnapshot {
   const salaryRow = state.salaries.find((item) => item.id === month && !item.deletedAt);
   const salary = salaryRow ? salaryRow.amount : null;
-  const earnings = roundMoney(
-    alive(state.earnings)
-      .filter((item) => monthOf(item.date) === month)
-      .reduce((sum, item) => sum + item.amount, 0),
-  );
-  const income = roundMoney((salary ?? 0) + earnings);
+  // Les ventes Vinted ne comptent pas ici : c'est un business à part.
+  const income = roundMoney(salary ?? 0);
   const fixed = alive(state.fixedExpenses).filter((item) => fixedApplies(item, month));
   const variable = alive(state.expenses).filter((item) => monthOf(item.date) === month);
   const savings = alive(state.savings).filter((item) => monthOf(item.date) === month);
+  const crypto = alive(state.cryptoBuys ?? []).filter((item) => monthOf(item.date) === month);
+  const cryptoTotal = roundMoney(crypto.reduce((sum, item) => sum + item.amountEur, 0));
   const fixedTotal = roundMoney(fixed.reduce((sum, item) => sum + item.amount, 0));
   const variableTotal = roundMoney(variable.reduce((sum, item) => sum + item.amount, 0));
   const savingsTotal = roundMoney(savings.reduce((sum, item) => sum + item.amount, 0));
-  const remaining = roundMoney(income - fixedTotal - variableTotal - savingsTotal);
+  const remaining = roundMoney(income - fixedTotal - variableTotal - savingsTotal - cryptoTotal);
   const categories = new Map<string, CategorySpend>();
   const touch = (category: string) => {
     const current = categories.get(category) ?? { category, fixed: 0, variable: 0, total: 0 };
@@ -107,11 +105,11 @@ export function monthSnapshot(state: AppState, month: string, today: string): Mo
     month,
     salary,
     salaryMissing: salary == null,
-    earnings,
     income,
     fixedTotal,
     variableTotal,
     savingsTotal,
+    cryptoTotal,
     remaining,
     byCategory,
     useless,
@@ -172,7 +170,8 @@ export function buildReport(state: AppState, month: string, today: string): Mont
     })
     .filter((row) => row.budget > 0 && row.spent > row.budget + 0.001);
   const recurring = findRecurring(variable);
-  const savingsRate = snapshot.income > 0 ? snapshot.savingsTotal / snapshot.income : null;
+  const investedTotal = snapshot.savingsTotal + snapshot.cryptoTotal;
+  const savingsRate = snapshot.income > 0 ? investedTotal / snapshot.income : null;
   const tips: Tip[] = [];
 
   if (snapshot.salaryMissing) {
@@ -212,7 +211,7 @@ export function buildReport(state: AppState, month: string, today: string): Mont
   } else if (savingsRate >= 0.2) {
     tips.push({
       title: "Épargne solide",
-      detail: `${formatPercent(savingsRate)} du revenu est parti en épargne. Garde ce rythme : c'est lui qui fait avancer la quête principale.`,
+      detail: `${formatPercent(savingsRate)} du revenu est parti en épargne ou en ETH. Garde ce rythme : c'est lui qui fait avancer la quête principale.`,
     });
   } else if (savingsRate >= 0.1) {
     tips.push({
@@ -237,10 +236,10 @@ export function buildReport(state: AppState, month: string, today: string): Mont
       detail: `Il reste ${formatEUR(snapshot.remaining)} pour ${snapshot.daysLeft} jour${snapshot.daysLeft > 1 ? "s" : ""}, soit environ ${formatEUR(snapshot.perDay)} par jour après l'épargne déjà mise de côté.`,
     });
   }
-  if (snapshot.earnings > 0) {
+  if (snapshot.cryptoTotal > 0) {
     tips.push({
-      title: "Vinted compte comme un revenu",
-      detail: `${formatEUR(snapshot.earnings)} encaissés ce mois. Mets-en une part de côté le jour même, avant qu'elle se mélange aux dépenses.`,
+      title: "ETH acheté ce mois-ci",
+      detail: `${formatEUR(snapshot.cryptoTotal)} placés en ETH. C'est de l'investissement, pas une dépense perdue : ils comptent dans ton taux d'épargne et ne sont jamais signalés comme évitables.`,
     });
   }
   if (variable.length === 0 && snapshot.fixedTotal === 0) {
@@ -256,7 +255,7 @@ export function hasMoneyData(state: AppState, month: string, today: string): boo
   const snapshot = monthSnapshot(state, month, today);
   return (
     !snapshot.salaryMissing ||
-    snapshot.earnings > 0 ||
+    snapshot.cryptoTotal > 0 ||
     snapshot.fixedTotal > 0 ||
     snapshot.variableTotal > 0 ||
     snapshot.savingsTotal > 0
@@ -267,7 +266,7 @@ export function monthsWithHistory(state: AppState, today: string): string[] {
   const keys = new Set<string>([monthOf(today), monthOf(state.player.startedOn)]);
   for (const item of alive(state.expenses)) keys.add(monthOf(item.date));
   for (const item of alive(state.savings)) keys.add(monthOf(item.date));
-  for (const item of alive(state.earnings)) keys.add(monthOf(item.date));
+  for (const item of alive(state.cryptoBuys ?? [])) keys.add(monthOf(item.date));
   for (const item of state.salaries) if (!item.deletedAt) keys.add(item.month);
   for (const item of alive(state.fixedExpenses)) keys.add(item.fromMonth);
   return [...keys].filter((month) => month <= monthOf(today)).sort((a, b) => b.localeCompare(a));
@@ -299,4 +298,72 @@ export function addSaving(state: AppState, saving: Saving): AppState {
 export function addEarning(state: AppState, earning: Earning, now: string): AppState {
   const next = { ...state, earnings: upsertById(state.earnings, earning) };
   return setQuestDone(next, ID.gains, earning.date, earning.amount, now);
+}
+
+export function addCryptoBuy(state: AppState, buy: CryptoBuy): AppState {
+  return { ...state, cryptoBuys: upsertById(state.cryptoBuys ?? [], buy) };
+}
+
+export function addSavingsGoal(state: AppState, goal: SavingsGoal): AppState {
+  return { ...state, savingsGoals: upsertById(state.savingsGoals ?? [], goal) };
+}
+
+export interface GoalProgress {
+  goal: SavingsGoal;
+  saved: number;
+  ratio: number;
+}
+
+export function goalProgress(state: AppState): GoalProgress[] {
+  return alive(state.savingsGoals ?? [])
+    .map((goal) => {
+      const saved = roundMoney(
+        alive(state.savings)
+          .filter((item) => item.goalId === goal.id)
+          .reduce((sum, item) => sum + item.amount, 0),
+      );
+      return { goal, saved, ratio: goal.target > 0 ? Math.min(1, saved / goal.target) : 0 };
+    })
+    .sort((a, b) => a.goal.createdOn.localeCompare(b.goal.createdOn) || a.goal.name.localeCompare(b.goal.name, "fr"));
+}
+
+export interface CryptoStats {
+  invested: number;
+  quantity: number;
+  fees: number;
+  averagePrice: number | null;
+  count: number;
+}
+
+export function cryptoStats(buys: CryptoBuy[]): CryptoStats {
+  const list = alive(buys);
+  const invested = roundMoney(list.reduce((sum, item) => sum + item.amountEur, 0));
+  const quantity = list.reduce((sum, item) => sum + item.quantity, 0);
+  const fees = roundMoney(list.reduce((sum, item) => sum + (item.fee ?? 0), 0));
+  return {
+    invested,
+    quantity: Math.round(quantity * 1e8) / 1e8,
+    fees,
+    averagePrice: quantity > 0 ? roundMoney(invested / quantity) : null,
+    count: list.length,
+  };
+}
+
+export interface EarningsStats {
+  day: number;
+  month: number;
+  total: number;
+  monthCount: number;
+}
+
+export function earningsStats(state: AppState, date: string): EarningsStats {
+  const list = alive(state.earnings);
+  const month = monthOf(date);
+  const inMonth = list.filter((item) => monthOf(item.date) === month);
+  return {
+    day: roundMoney(list.filter((item) => item.date === date).reduce((sum, item) => sum + item.amount, 0)),
+    month: roundMoney(inMonth.reduce((sum, item) => sum + item.amount, 0)),
+    total: roundMoney(list.reduce((sum, item) => sum + item.amount, 0)),
+    monthCount: inMonth.filter((item) => item.amount > 0).length,
+  };
 }

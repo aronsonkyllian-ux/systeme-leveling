@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  BookOpen,
+  Headphones,
+  Coins,
   Dumbbell,
   LineChart,
   Menu,
   ScrollText,
   Settings,
-  Shield,
   Store,
   SunMedium,
   Target,
@@ -36,15 +36,15 @@ function useBrowserOffline() {
 }
 
 const ICONS = {
-  "/": Shield,
-  "/quetes": ScrollText,
+  "/": ScrollText,
   "/principale": Target,
   "/sport": Dumbbell,
   "/routine": SunMedium,
-  "/lecture": BookOpen,
+  "/podcast": Headphones,
   "/argent": Wallet,
   "/rapport": LineChart,
   "/vinted": Store,
+  "/crypto": Coins,
   "/reglages": Settings,
 } as const;
 
@@ -57,7 +57,8 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
   const go = useGo();
   const offline = useBrowserOffline();
   const [menu, setMenu] = useState(false);
-  const current = cleanPath(path);
+  const cleaned = cleanPath(path);
+  const current = cleaned === "/quetes" ? "/" : cleaned;
   const browserOffline = game.syncStatus === "offline" || offline;
   const groups = [...new Set(ROUTES.map((route) => route.group))];
 
@@ -68,8 +69,8 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
 
   return (
     <div className="min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-cyan-200/30 bg-[#06101ccc] px-3 py-5 backdrop-blur md:flex">
-        <p className="sys-kicker px-2">Fenêtre de statut</p>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-cyan-200/20 bg-[#0b0816e6] px-3 py-5 backdrop-blur md:flex">
+        <p className="sys-kicker px-2">Chasseur</p>
         <p className="mt-2 px-2 text-lg font-semibold">{game.state.player.name}</p>
         <p className="px-2 text-sm text-sys-dim">
           Rang {game.derived.rank} · Niv. {game.derived.level}
@@ -101,17 +102,35 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
       </aside>
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-cyan-200/25 bg-[#04070fe6] px-4 py-3 backdrop-blur">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-cyan-200/20 bg-[#07060de6] px-4 py-3 backdrop-blur">
           <div className="min-w-0">
             <p className="sys-kicker">Système</p>
             <p className="truncate text-sm text-sys-dim">{formatLongDate(game.viewDate)}</p>
           </div>
           <div className="flex items-center gap-3 text-right">
-            <div>
-              <p className="font-mono text-sm">
-                {game.derived.rank}-{game.derived.level}
+            <div className="w-28 sm:w-40" title={`${game.derived.xp} XP au total`}>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="font-mono text-sm">
+                  {game.derived.rank} · Niv. {game.derived.level}
+                </p>
+                <p className="text-[11px] text-sys-dim">Série {game.derived.streak}</p>
+              </div>
+              <div
+                className="sys-bar mt-1.5 !h-2"
+                role="progressbar"
+                aria-label="Expérience"
+                aria-valuemin={0}
+                aria-valuemax={game.derived.need}
+                aria-valuenow={game.derived.into}
+              >
+                <div
+                  className="sys-bar-fill h-full"
+                  style={{ width: `${Math.min(100, (game.derived.into / Math.max(1, game.derived.need)) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-0.5 font-mono text-[10px] text-sys-dim">
+                {game.derived.into}/{game.derived.need} XP
               </p>
-              <p className="text-xs text-sys-dim">Série {game.derived.streak}</p>
             </div>
             <span
               className={`size-2.5 rounded-full ${
@@ -120,7 +139,7 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
                   : game.syncStatus === "error"
                     ? "bg-sys-danger"
                     : game.syncStatus === "synced"
-                      ? "bg-cyan-300 shadow-[0_0_10px_#8ae8ff]"
+                      ? "bg-cyan-300 shadow-[0_0_10px_#a78bfa]"
                       : "bg-cyan-100/40"
               }`}
               title={browserOffline ? "Hors ligne" : game.syncStatus === "synced" ? "Synchronisé" : "Sur cet appareil"}
@@ -137,30 +156,35 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
         </main>
       </div>
 
-      <nav className="dock fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-cyan-200/30 bg-[#06101cf2] backdrop-blur md:hidden">
+      <nav className="dock fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 backdrop-blur md:hidden">
         {[
-          ["/", "Statut", Shield],
-          ["/quetes", "Quêtes", ScrollText],
+          ["/", "Quêtes", ScrollText],
           ["/sport", "Sport", Dumbbell],
           ["/argent", "Argent", Wallet],
+          ["/vinted", "Vinted", Store],
+          ["/crypto", "Crypto", Coins],
         ].map(([href, label, Icon]) => {
-          const Cmp = Icon as typeof Shield;
+          const Cmp = Icon as typeof ScrollText;
           const active = current === href;
           return (
             <button
               key={String(href)}
               type="button"
-              className={`grid min-h-14 place-items-center gap-0.5 text-[11px] ${active ? "text-cyan-100" : "text-sys-dim"}`}
+              className="dock-item"
               aria-current={active ? "page" : undefined}
               onClick={() => navigate(String(href))}
             >
-              <Cmp className="size-5" />
+              <span className="dock-pill">
+                <Cmp className="size-5" />
+              </span>
               {String(label)}
             </button>
           );
         })}
-        <button type="button" className="grid min-h-14 place-items-center gap-0.5 text-[11px] text-sys-dim" onClick={() => setMenu(true)}>
-          <Menu className="size-5" />
+        <button type="button" className="dock-item" onClick={() => setMenu(true)}>
+          <span className="dock-pill">
+            <Menu className="size-5" />
+          </span>
           Menu
         </button>
       </nav>

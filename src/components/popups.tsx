@@ -29,7 +29,7 @@ export function SystemPopups() {
       </div>
 
       {game.levelUp ? (
-        <div className="fixed inset-0 z-[80] grid place-items-center bg-[#02040acc] px-4">
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-[#03020acc] px-4">
           <div className="sys-panel sys-panel-gold sys-modal w-full max-w-md text-center">
             <span className="sys-corner tl" />
             <span className="sys-corner tr" />
@@ -58,8 +58,8 @@ export function SystemPopups() {
       ) : null}
 
       {modal ? (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-[#02040acc] px-4">
-          <div className={`sys-panel sys-modal w-full max-w-md ${modal.type === "penalty" ? "sys-panel-danger" : ""}`}>
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-[#03020acc] px-4">
+          <div className={`sys-panel sys-modal w-full max-w-md`}>
             <span className="sys-corner tl" />
             <span className="sys-corner tr" />
             <span className="sys-corner bl" />
@@ -69,36 +69,12 @@ export function SystemPopups() {
                 <p className="sys-kicker">[ quête quotidienne ]</p>
                 <h2 className="sys-title mt-2 text-2xl">Les quêtes du jour sont prêtes.</h2>
                 <p className="mt-3 text-sm leading-6 text-sys-dim">
-                  Sport, routine du matin, lecture, argent, Vinted. Les quêtes obligatoires ferment la journée et
+                  Sport, routine du matin, podcast, argent, Vinted. Les quêtes obligatoires ferment la journée et
                   nourrissent ta série. Accomplis-les avant minuit.
                 </p>
                 <Button className="mt-5 h-11 w-full" onClick={() => game.dismissModal(modal.id)}>
                   Accepter
                 </Button>
-              </>
-            ) : null}
-            {modal.type === "penalty" ? (
-              <>
-                <p className="sys-kicker text-sys-danger">[ zone de pénalité ]</p>
-                <h2 className="sys-title mt-2 text-2xl">Les quêtes d&apos;hier sont restées ouvertes.</h2>
-                <p className="mt-3 text-sm leading-6 text-sys-dim">
-                  Ce n&apos;est pas une sentence. Le Système te laisse la journée. Si tu as simplement oublié de
-                  cocher, valide hier. Sinon, reprends aujourd&apos;hui : une série se reconstruit.
-                </p>
-                <div className="mt-5 grid gap-2">
-                  <Button
-                    className="h-11"
-                    onClick={() => {
-                      game.dismissModal(modal.id, "yesterday");
-                      go("/quetes");
-                    }}
-                  >
-                    Valider hier
-                  </Button>
-                  <Button variant="outline" className="h-11" onClick={() => game.dismissModal(modal.id)}>
-                    Reprendre aujourd&apos;hui
-                  </Button>
-                </div>
               </>
             ) : null}
             {modal.type === "report" ? (
