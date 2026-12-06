@@ -5,31 +5,35 @@
     "light": "orange",
     "label": "🟠 se préparer",
     "title": "ETH long terme",
-    "summary": "ETH a bien baissé, mais pas encore de stabilisation. Prépare ton montant mensuel (en EUR sur OKX), n'achète pas encore.",
+    "summary": "ETH a bien baissé, mais pas encore de stabilisation.",
     "reasons": [
       {
         "text": "ETH 1388.83 USDT (≈ 1288.51 EUR) : -15.9 % sur 7 j, -38.3 % sur 30 j, -50.5 % sous le plus haut 90 j (2807.67), -72.0 % sous son record de 4957.98",
-        "value": "1388.83 USDT",
         "source": "OKX ETH-USDT 1D + 1M"
       },
       {
-        "text": "Stabilisation ETH : 0/5 critères (pas de nouveau plus bas 30 j depuis ≥ 5 j ; volatilité 7 j/30 j = 1.59 ≤ 0.8 ; plus bas plus haut ; prix au-dessus de l'EMA20 4h 1463.97 ; variation 7 j contenue (|-15.9 %| ≤ 8 %))",
-        "value": "0/5",
+        "text": "Stabilisation ETH : 0/5 critères (❌ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.59 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1608.87); ❌ prix au-dessus de l'EMA20 4h (1463.97); ❌ variation 7 j contenue (|-15.9 %| ≤ 8 %))",
         "source": "OKX ETH-USDT 1D/4H"
       },
       {
         "text": "Fear & Greed 8 (« Extreme Fear »), il y a 7 j : 11, plus bas 30 j : 6",
-        "value": "8",
         "source": "alternative.me"
       },
       {
         "text": "ETF ETH US : -70.0 M$ le 04 Dec 2026, -364.7 M$ sur 5 jours de bourse",
-        "value": "-364.7 M$ / 5 j",
         "source": "Farside"
       },
       {
         "text": "Funding ETH moy. 3 j -0.0001 % / 8 h ; OI contrats -19.4 % sur 7 j ; ratio comptes long/short 2.50",
         "source": "OKX public/rubik"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin Hits 6-Week Low After Binance Hack, Triggering $1.6B In Liquidations - Stocktwits »",
+        "source": "GoogleNews/Stocktwits"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Hack: FBI Links TraderTraitor to $6.3B Theft - JournalArta »",
+        "source": "GoogleNews/JournalArta"
       },
       {
         "text": "Veto V4 : ETH a fait un nouveau plus bas 30 j il y a 0 j",
@@ -39,20 +43,20 @@
     "plan": [
       {
         "tranche": 1,
-        "amount_eur": 0,
-        "trigger": "Dès le passage au vert : 1/3 tout de suite",
+        "amount_eur": null,
+        "trigger": "1/3 du budget maintenant (quand le feu est vert)",
         "done": false
       },
       {
         "tranche": 2,
-        "amount_eur": 0,
-        "trigger": "+7 j si le plus bas 30 j tient",
+        "amount_eur": null,
+        "trigger": "1/3 du budget à +7 jours si le plus bas 30 j d'ETH tient",
         "done": false
       },
       {
         "tranche": 3,
-        "amount_eur": 0,
-        "trigger": "+14 j, puis staking",
+        "amount_eur": null,
+        "trigger": "1/3 du budget à +14 jours",
         "done": false
       }
     ]
@@ -62,21 +66,18 @@
     "label": "🔴 attendre",
     "title": "Bot DCA intelligent",
     "coin": "XLM-USDT",
-    "summary": "Crypto proposée par le sélectionneur : XLM-USDT. Ne pas lancer le bot maintenant.",
+    "summary": "Marché en chute : ne pas lancer le bot maintenant. Crypto prévue le moment venu : XLM-USDT.",
     "reasons": [
       {
         "text": "Régime marché (BTC) : chute — BTC 43690 USDT, -26.6 % sur 7 j, -42.5 % sur 30 j, -50.0 % sous le plus haut 90 j ; stabilisation 0/5",
-        "value": "chute",
         "source": "OKX BTC-USDT 1D/4H"
       },
       {
         "text": "Dominance BTC 53.8 %, capitalisation totale -4.0 % sur 24 h",
-        "value": "53.8 %",
         "source": "CoinGecko /global"
       },
       {
         "text": "ETF BTC US : -535.7 M$ le 04 Dec 2026, -1799.0 M$ sur 5 jours de bourse",
-        "value": "-1799.0 M$ / 5 j",
         "source": "Farside"
       },
       {
@@ -86,54 +87,25 @@
       {
         "text": "Sélectionneur DCA : 2 crypto(s) passent le filtre anti-chute (HYPE-USDT, XLM-USDT) ; rapport du 06/12 09:34",
         "source": "data/dca_report.txt"
+      },
+      {
+        "text": "Veto V1 : régime de marché = chute (BTC) : variation 7 j -26.6 % (≤ -10 %); nouveau plus bas 30 j il y a 0 j (40787.1)",
+        "source": "OKX BTC-USDT 1D/4H"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin Hits 6-Week Low After Binance Hack, Triggering $1.6B In Liquidations - Stocktwits »",
+        "source": "GoogleNews/Stocktwits"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Hack: FBI Links TraderTraitor to $6.3B Theft - JournalArta »",
+        "source": "GoogleNews/JournalArta"
+      },
+      {
+        "text": "Quand arrêter le bot : arrêter (ou ne pas relancer après la vente en cours) si le radar repasse en « chute » ; arrêter si la crypto ne passe plus le filtre DCA (chute libre / pic / drapeau rouge dur) ; si tous les achats de sécurité sont faits et le prix descend encore de 10 % sous le dernier palier : arrêter, décision prise à l'avance (vendre ou garder le sac) ; si le sac reste plein plus de 30 jours : réévaluer avec le radar",
+        "source": "radar"
       }
     ],
-    "bot": {
-      "pair": "XLM-USDT",
-      "budget_eur": 50,
-      "settings": [
-        {
-          "name": "Palier",
-          "value": "3.0 %"
-        },
-        {
-          "name": "Multiplicateur de taille",
-          "value": "×1.5"
-        },
-        {
-          "name": "Achats de sécurité",
-          "value": "6"
-        },
-        {
-          "name": "Take profit",
-          "value": "2.0 %"
-        },
-        {
-          "name": "Achats (EUR)",
-          "value": "1.55, puis 2.33, 3.50, 5.25, 7.87, 11.80, 17.70"
-        },
-        {
-          "name": "Baisse couverte",
-          "value": "16.7 %"
-        },
-        {
-          "name": "Rétro-test 90 j, médiane",
-          "value": "+11.4 %"
-        },
-        {
-          "name": "Rétro-test 90 j, pire",
-          "value": "-12.7 %"
-        },
-        {
-          "name": "Dernière fenêtre",
-          "value": "-12.7 %"
-        },
-        {
-          "name": "Sac plein max",
-          "value": "60 j"
-        }
-      ]
-    }
+    "bot": null
   },
   "market": {
     "btc": 43689.5,
