@@ -28,6 +28,29 @@ Puis ouvre la même adresse, avec le chemin `/systeme-leveling/`.
 npm test
 ```
 
+
+## Radar crypto
+
+L'onglet **Radar** affiche les deux feux papier d'Odin (ETH long terme et bot DCA), les raisons chiffrées, le plan en tranches, le marché du jour et l'historique. C'est un outil d'aide à la décision, **papier uniquement — pas un conseil financier**. Aucun ordre n'est passé depuis le site.
+
+Les données sont un JSON publié chaque matin dans `public/data/radar.json` (et un historique compact dans `public/data/radar-history.json`).
+
+### Publier un verdict
+
+Le script `scripts/publish-radar.sh` lit le fichier écrit par Odin, le vérifie, le copie dans un **clone séparé** (`/workspace/leveling-radar-publish`, jamais la copie de travail principale), met à jour l'historique (dédupliqué par `updated_at`, 180 entrées max), puis ne commite et ne pousse que ces deux fichiers. Un rejet de push déclenche une seule nouvelle tentative après `fetch` + `rebase`. Le script n'affiche jamais le jeton.
+
+```bash
+# Par défaut, lit /workspace/okx-scanner/data/radar_site.json
+scripts/publish-radar.sh
+
+# Ou un chemin explicite
+scripts/publish-radar.sh /chemin/vers/radar_site.json
+```
+
+Le fichier doit être un JSON d'objet avec au minimum `version`, `updated_at`, `A.light` et `B.light`. Les autres champs (`reasons`, `plan`, `bot`, `market`, `vetoes`, `sources`, `changed`…) sont facultatifs.
+
+Le workflow GitHub Pages se lance tout seul après le push. Sur le site, l'onglet Radar interroge ces JSON sans cache navigateur (`cache: 'no-store'`) ; le service worker les sert en réseau d'abord, avec repli hors ligne sur la dernière copie connue.
+
 ## 1. Le coffre Supabase
 
 Le projet est déjà créé en `eu-west-3`. La table `saves` et les règles d'accès sont en place. La clé utilisée par l'application est la clé **anon**, publique par conception. Ne mets jamais la clé `service_role` dans ce dépôt.

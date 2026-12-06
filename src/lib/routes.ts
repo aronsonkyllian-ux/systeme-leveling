@@ -23,6 +23,7 @@ export const ROUTES = [
   { href: "/rapport", label: "Rapport", group: "Royaume" },
   { href: "/vinted", label: "Vinted", group: "Business" },
   { href: "/crypto", label: "Crypto", group: "Business" },
+  { href: "/radar", label: "Radar", group: "Business" },
   { href: "/reglages", label: "Réglages", group: "Système" },
 ] as const;
 
@@ -36,6 +37,7 @@ export type ViewId =
   | "rapport"
   | "vinted"
   | "crypto"
+  | "radar"
   | "reglages"
   | "inconnu";
 
@@ -51,6 +53,7 @@ const VIEW_BY_PATH: Record<string, ViewId> = {
   "/rapport": "rapport",
   "/vinted": "vinted",
   "/crypto": "crypto",
+  "/radar": "radar",
   "/reglages": "reglages",
 };
 

@@ -15,6 +15,7 @@ import { ReglagesView } from "@/components/views/reglages";
 import { RoutineView } from "@/components/views/routine";
 import { SportView } from "@/components/views/sport";
 import { CryptoView } from "@/components/views/crypto";
+import { RadarView } from "@/components/views/radar";
 import { VintedView } from "@/components/views/vinted";
 import { SystemPanel } from "@/components/system-panel";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,7 @@ function Ready({ path, go }: { path: string | null; go: (href: string) => void }
       {view === "rapport" ? <RapportView /> : null}
       {view === "vinted" ? <VintedView /> : null}
       {view === "crypto" ? <CryptoView /> : null}
+      {view === "radar" ? <RadarView /> : null}
       {view === "principale" ? <PrincipaleView /> : null}
       {view === "reglages" ? <ReglagesView /> : null}
       {view === "inconnu" ? (

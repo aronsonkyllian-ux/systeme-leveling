@@ -1,6 +1,6 @@
 const BASE = "/systeme-leveling";
-const CACHE = "systeme-shell-v5";
-const PAGES = ["/", "/quetes/", "/sport/", "/routine/", "/argent/", "/rapport/", "/vinted/", "/crypto/", "/podcast/", "/lecture/", "/principale/", "/reglages/"].map(
+const CACHE = "systeme-shell-v6";
+const PAGES = ["/", "/quetes/", "/sport/", "/routine/", "/argent/", "/rapport/", "/vinted/", "/crypto/", "/radar/", "/podcast/", "/lecture/", "/principale/", "/reglages/"].map(
   (page) => `${BASE}${page}`,
 );
 const CORE = [
@@ -65,6 +65,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+
+async function networkFirstRadar(request, url) {
+  const clean = new Request(`${url.origin}${url.pathname}`);
+  try {
+    const response = await fetch(request, { cache: "no-store" });
+    if (response.ok) {
+      const cache = await caches.open(CACHE);
+      await cache.put(clean, response.clone());
+    }
+    return response;
+  } catch {
+    const cached = await caches.match(clean);
+    if (cached) return cached;
+    return new Response("Hors ligne", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+}
+
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -104,6 +121,11 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(BASE)) return;
   if (url.pathname === `${BASE}/sw.js`) return;
+
+  if (url.pathname === `${BASE}/data/radar.json` || url.pathname === `${BASE}/data/radar-history.json`) {
+    event.respondWith(networkFirstRadar(request, url));
+    return;
+  }
 
   if (url.pathname.startsWith(`${BASE}/_next/static/`) || url.pathname.startsWith(`${BASE}/icon`)) {
     event.respondWith(cacheFirst(request));

@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Package,
   PiggyBank,
+  Radar,
   Receipt,
   Rocket,
   ScrollText,
@@ -62,6 +63,7 @@ export function iconForQuest(quest: Pick<Quest, "id" | "module">): ReactNode {
 }
 
 const BY_KICKER: { pattern: RegExp; icon: ReactNode }[] = [
+  { pattern: /radar|verdict|veto/i, icon: <Radar /> },
   { pattern: /podcast|écout/i, icon: <Headphones /> },
   { pattern: /crypto|eth|investi|journal/i, icon: <Coins /> },
   { pattern: /vinted|business|boutique/i, icon: <Store /> },

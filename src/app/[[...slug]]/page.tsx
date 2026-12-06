@@ -12,6 +12,7 @@ export function generateStaticParams() {
     { slug: ["rapport"] },
     { slug: ["vinted"] },
     { slug: ["crypto"] },
+    { slug: ["radar"] },
     { slug: ["principale"] },
     { slug: ["reglages"] },
   ];

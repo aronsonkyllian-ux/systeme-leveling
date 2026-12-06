@@ -7,6 +7,7 @@ import {
   Dumbbell,
   LineChart,
   Menu,
+  Radar,
   ScrollText,
   Settings,
   Store,
@@ -45,8 +46,13 @@ const ICONS = {
   "/rapport": LineChart,
   "/vinted": Store,
   "/crypto": Coins,
+  "/radar": Radar,
   "/reglages": Settings,
 } as const;
+
+const DOCK_HREFS = ["/", "/sport", "/argent", "/vinted", "/crypto"];
+const PLUS_FEATURED = ["/radar", "/podcast"];
+const PLUS_HREFS = ["/radar", "/podcast", "/routine", "/rapport", "/principale", "/reglages"];
 
 function cleanPath(path: string): string {
   return path.split("?")[0].replace(/\/$/, "") || "/";
@@ -181,29 +187,65 @@ export function Chrome({ path, children }: { path: string; children: ReactNode }
             </button>
           );
         })}
-        <button type="button" className="dock-item" onClick={() => setMenu(true)}>
+        <button
+          type="button"
+          className="dock-item"
+          aria-current={PLUS_HREFS.includes(current) ? "page" : undefined}
+          onClick={() => setMenu(true)}
+        >
           <span className="dock-pill">
             <Menu className="size-5" />
           </span>
-          Menu
+          Plus
         </button>
       </nav>
 
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="bottom" className="pb-8">
           <SheetHeader>
-            <SheetTitle>Menu du Système</SheetTitle>
+            <SheetTitle>Plus</SheetTitle>
           </SheetHeader>
-          <div className="grid gap-1 px-4">
-            {ROUTES.map((route) => {
-              const Icon = ICONS[route.href];
-              return (
-                <button key={route.href} type="button" className="nav-btn" onClick={() => navigate(route.href)}>
-                  <Icon />
-                  {route.label}
-                </button>
-              );
-            })}
+          <div className="grid gap-3 px-4">
+            <div>
+              <p className="sys-kicker px-2">À suivre</p>
+              <div className="mt-1 grid gap-1">
+                {ROUTES.filter((route) => PLUS_FEATURED.includes(route.href)).map((route) => {
+                  const Icon = ICONS[route.href];
+                  return (
+                    <button
+                      key={route.href}
+                      type="button"
+                      className="nav-btn"
+                      aria-current={current === route.href ? "page" : undefined}
+                      onClick={() => navigate(route.href)}
+                    >
+                      <Icon />
+                      {route.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="sys-kicker px-2">Autres</p>
+              <div className="mt-1 grid gap-1">
+                {ROUTES.filter((route) => !DOCK_HREFS.includes(route.href) && !PLUS_FEATURED.includes(route.href)).map((route) => {
+                  const Icon = ICONS[route.href];
+                  return (
+                    <button
+                      key={route.href}
+                      type="button"
+                      className="nav-btn"
+                      aria-current={current === route.href ? "page" : undefined}
+                      onClick={() => navigate(route.href)}
+                    >
+                      <Icon />
+                      {route.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
