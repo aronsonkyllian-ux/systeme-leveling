@@ -144,5 +144,434 @@
     "selecteur_dca": "OK (dca_last.json, âge 0.5 h)",
     "selecteur_momentum": "OK (last_scan.json, âge 1.8 h)"
   },
-  "changed": false
+  "changed": false,
+  "trade": {
+    "capital_eur": 50.0,
+    "risk_pct": 1.5,
+    "updated_at": "2026-12-06T10:04:05+00:00",
+    "status": "aucun signal",
+    "signals": [],
+    "pairs": [
+      {
+        "pair": "BTC-USDT",
+        "price": 44592.7,
+        "trend": "baisse",
+        "side_allowed": "short",
+        "why": "pas de rejet d'une zone forte sur la dernière bougie 1h (mèche 17 %, volume x0.79)",
+        "resistances": [
+          {
+            "lo": 44931.41745,
+            "hi": 45000,
+            "force": 3.0,
+            "niveaux": [
+              "VAH veille",
+              "chiffre rond",
+              "swing 1h"
+            ]
+          }
+        ],
+        "supports": [
+          {
+            "lo": 41540.8,
+            "hi": 41540.8,
+            "force": 3.0,
+            "niveaux": [
+              "swing 1h",
+              "swing 4h"
+            ]
+          }
+        ],
+        "flow": {
+          "book_imbalance": 0.36,
+          "taker3h_buy_usdt": 329478211,
+          "taker3h_sell_usdt": 281516788,
+          "cvd_1h_usdt": 44752220,
+          "oi_chg4h_pct": 3.18,
+          "long_short_ratio": 2.233673469387755,
+          "funding": -2.14791309121e-05,
+          "liq_1h_usdt": 305638,
+          "confirmed_for": null
+        },
+        "blocks": []
+      },
+      {
+        "pair": "ETH-USDT",
+        "price": 1407.32,
+        "trend": "baisse",
+        "side_allowed": "short",
+        "why": "pas de rejet d'une zone forte sur la dernière bougie 1h (mèche 18 %, volume x0.65)",
+        "resistances": [
+          {
+            "lo": 1418.7686600000002,
+            "hi": 1428.75,
+            "force": 4.5,
+            "niveaux": [
+              "VAH veille",
+              "plus haut veille",
+              "swing 1h"
+            ]
+          },
+          {
+            "lo": 1478.0,
+            "hi": 1478.0,
+            "force": 3.0,
+            "niveaux": [
+              "swing 1h",
+              "swing 4h"
+            ]
+          }
+        ],
+        "supports": [
+          {
+            "lo": 1400.0,
+            "hi": 1406.43,
+            "force": 3.5,
+            "niveaux": [
+              "POC veille",
+              "chiffre rond",
+              "swing 1h"
+            ]
+          },
+          {
+            "lo": 1322.42,
+            "hi": 1322.42,
+            "force": 3.0,
+            "niveaux": [
+              "swing 1h",
+              "swing 4h"
+            ]
+          }
+        ],
+        "flow": {
+          "book_imbalance": 0.614,
+          "taker3h_buy_usdt": 310996091,
+          "taker3h_sell_usdt": 270208007,
+          "cvd_1h_usdt": 27562607,
+          "oi_chg4h_pct": 1.91,
+          "long_short_ratio": 2.443543264767675,
+          "funding": -7.06549080607e-05,
+          "liq_1h_usdt": 415805,
+          "confirmed_for": null
+        },
+        "blocks": []
+      },
+      {
+        "pair": "SOL-USDT",
+        "price": 59.38,
+        "trend": "baisse",
+        "side_allowed": "short",
+        "why": "pas de rejet d'une zone forte sur la dernière bougie 1h (mèche 23 %, volume x0.54)",
+        "resistances": [
+          {
+            "lo": 59.507850000000005,
+            "hi": 60,
+            "force": 3.0,
+            "niveaux": [
+              "VAL 7 j",
+              "chiffre rond",
+              "swing 1h"
+            ]
+          },
+          {
+            "lo": 62.27,
+            "hi": 62.27,
+            "force": 3.0,
+            "niveaux": [
+              "swing 1h",
+              "swing 4h"
+            ]
+          }
+        ],
+        "supports": [
+          {
+            "lo": 58.09,
+            "hi": 58.09,
+            "force": 3.0,
+            "niveaux": [
+              "plus haut veille",
+              "swing 1h"
+            ]
+          }
+        ],
+        "flow": {
+          "book_imbalance": 0.578,
+          "taker3h_buy_usdt": 31567758,
+          "taker3h_sell_usdt": 28747385,
+          "cvd_1h_usdt": 1383292,
+          "oi_chg4h_pct": 1.95,
+          "long_short_ratio": 2.753912488022996,
+          "funding": -3.3788462967e-05,
+          "liq_1h_usdt": 70135,
+          "confirmed_for": null
+        },
+        "blocks": []
+      }
+    ],
+    "history": [
+      {
+        "date": "2026-11-25T16:00+00:00",
+        "pair": "ETH-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 1647.98,
+        "sl": 1678.136943,
+        "tp": 1538.408981,
+        "leverage": 0.8,
+        "result": "perdant",
+        "exit": 1678.136943,
+        "exit_date": "2026-11-25T17:00+00:00",
+        "pnl_eur": -0.77,
+        "r": -1.0,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-11-17T17:00+00:00",
+        "pair": "ETH-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 1777.21,
+        "sl": 1803.728947,
+        "tp": 1712.251587,
+        "leverage": 0.9,
+        "result": "perdant",
+        "exit": 1803.728947,
+        "exit_date": "2026-11-17T18:00+00:00",
+        "pnl_eur": -0.79,
+        "r": -1.0,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-11-13T14:00+00:00",
+        "pair": "ETH-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 1966.32,
+        "sl": 1994.926845,
+        "tp": 1894.802889,
+        "leverage": 1.0,
+        "result": "gagnant",
+        "exit": 1894.802889,
+        "exit_date": "2026-11-14T02:00+00:00",
+        "pnl_eur": 1.68,
+        "r": 2.28,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-11-12T17:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 81.36,
+        "sl": 82.990048,
+        "tp": 77.28488,
+        "leverage": 0.7,
+        "result": "gagnant",
+        "exit": 77.28488,
+        "exit_date": "2026-11-13T23:00+00:00",
+        "pnl_eur": 1.71,
+        "r": 2.33,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-11-09T00:00+00:00",
+        "pair": "BTC-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 74818.1,
+        "sl": 76794.420466,
+        "tp": 69877.298835,
+        "leverage": 0.4,
+        "result": "temps",
+        "exit": 73508.4,
+        "exit_date": "2026-11-11T00:00+00:00",
+        "pnl_eur": 0.34,
+        "r": 0.6,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-09-27T14:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "long",
+        "side_fr": "achat",
+        "entry": 123.12,
+        "sl": 121.223008,
+        "tp": 127.86248,
+        "leverage": 0.9,
+        "result": "perdant",
+        "exit": 121.223008,
+        "exit_date": "2026-09-27T15:00+00:00",
+        "pnl_eur": -0.73,
+        "r": -1.0,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-09-25T13:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "long",
+        "side_fr": "achat",
+        "entry": 120.69,
+        "sl": 117.119657,
+        "tp": 129.615857,
+        "leverage": 0.5,
+        "result": "temps",
+        "exit": 123.12,
+        "exit_date": "2026-09-27T13:00+00:00",
+        "pnl_eur": 0.45,
+        "r": 0.63,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-09-18T16:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "long",
+        "side_fr": "achat",
+        "entry": 111.12,
+        "sl": 108.947119,
+        "tp": 116.552202,
+        "leverage": 0.7,
+        "result": "perdant",
+        "exit": 108.947119,
+        "exit_date": "2026-09-20T02:00+00:00",
+        "pnl_eur": -0.74,
+        "r": -1.0,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-09-01T19:00+00:00",
+        "pair": "BTC-USDT",
+        "side": "long",
+        "side_fr": "achat",
+        "entry": 77124.9,
+        "sl": 76233.787454,
+        "tp": 79099.795818,
+        "leverage": 1.1,
+        "result": "perdant",
+        "exit": 76233.787454,
+        "exit_date": "2026-09-02T10:00+00:00",
+        "pnl_eur": -0.72,
+        "r": -1.0,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-08-27T11:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "long",
+        "side_fr": "achat",
+        "entry": 104.05,
+        "sl": 102.582962,
+        "tp": 107.717595,
+        "leverage": 1.0,
+        "result": "gagnant",
+        "exit": 107.717595,
+        "exit_date": "2026-08-27T14:00+00:00",
+        "pnl_eur": 1.65,
+        "r": 2.27,
+        "kind": "retro"
+      },
+      {
+        "date": "2026-06-26T13:00+00:00",
+        "pair": "SOL-USDT",
+        "side": "short",
+        "side_fr": "vente",
+        "entry": 68.82,
+        "sl": 71.144651,
+        "tp": 64.09155,
+        "leverage": 0.4,
+        "result": "perdant",
+        "exit": 71.144651,
+        "exit_date": "2026-06-26T14:00+00:00",
+        "pnl_eur": -0.73,
+        "r": -1.0,
+        "kind": "retro"
+      }
+    ],
+    "stats": {
+      "equity_eur": 50.0,
+      "pnl_eur": 0.0,
+      "win_rate": null,
+      "avg_r": null,
+      "max_dd_pct": 0.0,
+      "n_trades": 0,
+      "n_open": 0,
+      "n_win": 0,
+      "n_positive": 0,
+      "n_loss": 0,
+      "n_time": 0
+    },
+    "stats_retro": {
+      "equity_eur": 51.35,
+      "pnl_eur": 1.35,
+      "win_rate": 45.5,
+      "avg_r": 0.19,
+      "max_dd_pct": 3.4,
+      "n_trades": 11,
+      "n_open": 0,
+      "n_win": 3,
+      "n_positive": 5,
+      "n_loss": 6,
+      "n_time": 2
+    },
+    "equity_curve": [
+      {
+        "t": "2026-12-06T10:04+00:00",
+        "eur": 50.0
+      }
+    ],
+    "equity_curve_retro": [
+      {
+        "t": "2026-06-09T10:04:06.706000+00:00",
+        "eur": 50.0
+      },
+      {
+        "t": "2026-06-26T14:00+00:00",
+        "eur": 49.27
+      },
+      {
+        "t": "2026-08-27T14:00+00:00",
+        "eur": 50.92
+      },
+      {
+        "t": "2026-09-02T10:00+00:00",
+        "eur": 50.2
+      },
+      {
+        "t": "2026-09-20T02:00+00:00",
+        "eur": 49.46
+      },
+      {
+        "t": "2026-09-27T13:00+00:00",
+        "eur": 49.91
+      },
+      {
+        "t": "2026-09-27T15:00+00:00",
+        "eur": 49.18
+      },
+      {
+        "t": "2026-11-11T00:00+00:00",
+        "eur": 49.52
+      },
+      {
+        "t": "2026-11-13T23:00+00:00",
+        "eur": 51.23
+      },
+      {
+        "t": "2026-11-14T02:00+00:00",
+        "eur": 52.91
+      },
+      {
+        "t": "2026-11-17T18:00+00:00",
+        "eur": 52.12
+      },
+      {
+        "t": "2026-11-25T17:00+00:00",
+        "eur": 51.35
+      }
+    ],
+    "notes": [
+      "Papier uniquement, aucun ordre réel.",
+      "Rétro-test : prix et volume seulement (pas d'historique du carnet d'ordres, du flux agressif, des news ni du calendrier macro).",
+      "Frais supposés 0,05 % par côté ; financement non inclus.",
+      "Capital fictif 50 EUR, risque 1.5 % par trade, levier max x10, marge isolée."
+    ]
+  }
 }
