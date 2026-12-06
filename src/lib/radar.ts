@@ -1,6 +1,7 @@
 import { BASE_PATH } from "@/lib/routes";
 
 export const RADAR_STALE_MS = 36 * 60 * 60 * 1000;
+export const TRADE_STALE_MS = 3 * 60 * 60 * 1000;
 
 export type RadarLight = "red" | "orange" | "green";
 
@@ -37,6 +38,106 @@ export type RadarSide = {
   bot: RadarBot | null;
 };
 
+
+export type TradeSide = "long" | "short";
+export type TradeResult = "gagnant" | "perdant" | "ouvert" | "temps";
+export type TradeKind = "live" | "retro";
+export type TradeTrend = "baisse" | "hausse" | "flou";
+
+export type TradeSignal = {
+  pair: string;
+  side: TradeSide | null;
+  sideFr: string;
+  entry: number | null;
+  sl: number | null;
+  tp: number | null;
+  leverage: number | null;
+  rr: number | null;
+  riskEur: number | null;
+  liqEstimee: number | null;
+  contracts: number | null;
+  reasons: string[];
+};
+
+export type TradeZone = {
+  lo: number | null;
+  hi: number | null;
+  force: number | null;
+  niveaux: string[];
+};
+
+export type TradeFlow = {
+  bookImbalance: number | null;
+  taker3hBuyUsdt: number | null;
+  taker3hSellUsdt: number | null;
+  cvd1hUsdt: number | null;
+  oiChg4hPct: number | null;
+  longShortRatio: number | null;
+  funding: number | null;
+  liq1hUsdt: number | null;
+  confirmedFor: string | null;
+};
+
+export type TradePair = {
+  pair: string;
+  price: number | null;
+  trend: TradeTrend | null;
+  sideAllowed: string | null;
+  why: string;
+  resistances: TradeZone[];
+  supports: TradeZone[];
+  flow: TradeFlow | null;
+  blocks: string[];
+};
+
+export type TradePosition = {
+  date: string;
+  pair: string;
+  side: TradeSide | null;
+  sideFr: string;
+  entry: number | null;
+  sl: number | null;
+  tp: number | null;
+  leverage: number | null;
+  result: TradeResult | null;
+  exit: number | null;
+  exitDate: string | null;
+  pnlEur: number | null;
+  r: number | null;
+  kind: TradeKind | null;
+};
+
+export type TradeStats = {
+  equityEur: number | null;
+  pnlEur: number | null;
+  winRate: number | null;
+  avgR: number | null;
+  maxDdPct: number | null;
+  nTrades: number;
+  nOpen: number;
+  nWin: number;
+  nPositive: number;
+  nLoss: number;
+  nTime: number;
+};
+
+export type EquityPoint = { t: string; eur: number };
+
+export type RadarTrade = {
+  capitalEur: number | null;
+  riskPct: number | null;
+  updatedAt: string | null;
+  status: string;
+  signals: TradeSignal[];
+  pairs: TradePair[];
+  history: TradePosition[];
+  stats: TradeStats;
+  statsRetro: TradeStats;
+  equityCurve: EquityPoint[];
+  equityCurveRetro: EquityPoint[];
+  notes: string[];
+};
+
 export type RadarMarket = {
   btc: number | null;
   eth: number | null;
@@ -56,6 +157,7 @@ export type RadarState = {
   vetoes: string[];
   sources: Record<string, string>;
   changed: boolean;
+  trade: RadarTrade | null;
 };
 
 export type RadarHistoryEntry = {
@@ -191,6 +293,210 @@ function parseSources(value: unknown): Record<string, string> {
   return out;
 }
 
+
+function parseStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (typeof item === "string") return item.trim();
+      const row = asRecord(item);
+      return asString(row.text) || asString(row.title) || asString(row.reason) || asString(row.label);
+    })
+    .filter(Boolean);
+}
+
+function parseSideKind(value: unknown): TradeSide | null {
+  const text = asString(value).toLowerCase();
+  if (text === "long" || text === "achat") return "long";
+  if (text === "short" || text === "vente") return "short";
+  return null;
+}
+
+export function sideFrLabel(side: TradeSide | null, fallback = ""): string {
+  if (fallback) return fallback;
+  if (side === "long") return "achat";
+  if (side === "short") return "vente";
+  return "";
+}
+
+function parseResult(value: unknown): TradeResult | null {
+  const text = asString(value).toLowerCase();
+  if (text === "gagnant" || text === "win") return "gagnant";
+  if (text === "perdant" || text === "loss" || text === "lose") return "perdant";
+  if (text === "ouvert" || text === "open") return "ouvert";
+  if (text === "temps" || text === "time" || text === "timeout") return "temps";
+  return null;
+}
+
+function parseKind(value: unknown): TradeKind | null {
+  const text = asString(value).toLowerCase();
+  if (text === "live" || text === "papier") return "live";
+  if (text === "retro" || text === "rétro" || text === "backtest") return "retro";
+  return null;
+}
+
+function parseTrend(value: unknown): TradeTrend | null {
+  const text = asString(value).toLowerCase();
+  if (text === "baisse" || text === "down" || text === "bear") return "baisse";
+  if (text === "hausse" || text === "up" || text === "bull") return "hausse";
+  if (text === "flou" || text === "range" || text === "neutre") return "flou";
+  return null;
+}
+
+function parseZone(value: unknown): TradeZone | null {
+  const row = asRecord(value);
+  const lo = asNumber(row.lo);
+  const hi = asNumber(row.hi);
+  const force = asNumber(row.force);
+  const niveaux = parseStringList(row.niveaux);
+  if (lo == null && hi == null && force == null && niveaux.length === 0) return null;
+  return { lo, hi, force, niveaux };
+}
+
+function parseZones(value: unknown): TradeZone[] {
+  if (!Array.isArray(value)) return [];
+  return value.map(parseZone).filter((item): item is TradeZone => item != null);
+}
+
+function parseFlow(value: unknown): TradeFlow | null {
+  if (value == null || typeof value !== "object") return null;
+  const row = asRecord(value);
+  return {
+    bookImbalance: asNumber(row.book_imbalance ?? row.bookImbalance),
+    taker3hBuyUsdt: asNumber(row.taker3h_buy_usdt ?? row.taker3hBuyUsdt),
+    taker3hSellUsdt: asNumber(row.taker3h_sell_usdt ?? row.taker3hSellUsdt),
+    cvd1hUsdt: asNumber(row.cvd_1h_usdt ?? row.cvd1hUsdt),
+    oiChg4hPct: asNumber(row.oi_chg4h_pct ?? row.oiChg4hPct),
+    longShortRatio: asNumber(row.long_short_ratio ?? row.longShortRatio),
+    funding: asNumber(row.funding),
+    liq1hUsdt: asNumber(row.liq_1h_usdt ?? row.liq1hUsdt),
+    confirmedFor: asString(row.confirmed_for ?? row.confirmedFor) || null,
+  };
+}
+
+function parseSignal(value: unknown): TradeSignal | null {
+  const row = asRecord(value);
+  const pair = asString(row.pair);
+  const side = parseSideKind(row.side) ?? parseSideKind(row.side_fr ?? row.sideFr);
+  if (!pair && side == null && asNumber(row.entry) == null) return null;
+  return {
+    pair,
+    side,
+    sideFr: sideFrLabel(side, asString(row.side_fr ?? row.sideFr)),
+    entry: asNumber(row.entry),
+    sl: asNumber(row.sl),
+    tp: asNumber(row.tp),
+    leverage: asNumber(row.leverage),
+    rr: asNumber(row.rr),
+    riskEur: asNumber(row.risk_eur ?? row.riskEur),
+    liqEstimee: asNumber(row.liq_estimee ?? row.liqEstimee),
+    contracts: asNumber(row.contracts),
+    reasons: parseStringList(row.reasons),
+  };
+}
+
+function parseTradePair(value: unknown): TradePair | null {
+  const row = asRecord(value);
+  const pair = asString(row.pair);
+  if (!pair) return null;
+  return {
+    pair,
+    price: asNumber(row.price),
+    trend: parseTrend(row.trend),
+    sideAllowed: asString(row.side_allowed ?? row.sideAllowed) || null,
+    why: asString(row.why),
+    resistances: parseZones(row.resistances),
+    supports: parseZones(row.supports),
+    flow: parseFlow(row.flow),
+    blocks: parseStringList(row.blocks),
+  };
+}
+
+function parsePosition(value: unknown): TradePosition | null {
+  const row = asRecord(value);
+  const date = asString(row.date);
+  const pair = asString(row.pair);
+  if (!date && !pair) return null;
+  const side = parseSideKind(row.side) ?? parseSideKind(row.side_fr ?? row.sideFr);
+  return {
+    date,
+    pair,
+    side,
+    sideFr: sideFrLabel(side, asString(row.side_fr ?? row.sideFr)),
+    entry: asNumber(row.entry),
+    sl: asNumber(row.sl),
+    tp: asNumber(row.tp),
+    leverage: asNumber(row.leverage),
+    result: parseResult(row.result),
+    exit: asNumber(row.exit),
+    exitDate: asString(row.exit_date ?? row.exitDate) || null,
+    pnlEur: asNumber(row.pnl_eur ?? row.pnlEur),
+    r: asNumber(row.r),
+    kind: parseKind(row.kind),
+  };
+}
+
+function parseStats(value: unknown): TradeStats {
+  const row = asRecord(value);
+  const count = (key: string, alt?: string) => {
+    const n = asNumber(row[key] ?? (alt ? row[alt] : undefined));
+    return n == null ? 0 : Math.max(0, Math.round(n));
+  };
+  return {
+    equityEur: asNumber(row.equity_eur ?? row.equityEur),
+    pnlEur: asNumber(row.pnl_eur ?? row.pnlEur),
+    winRate: asNumber(row.win_rate ?? row.winRate),
+    avgR: asNumber(row.avg_r ?? row.avgR),
+    maxDdPct: asNumber(row.max_dd_pct ?? row.maxDdPct),
+    nTrades: count("n_trades", "nTrades"),
+    nOpen: count("n_open", "nOpen"),
+    nWin: count("n_win", "nWin"),
+    nPositive: count("n_positive", "nPositive"),
+    nLoss: count("n_loss", "nLoss"),
+    nTime: count("n_time", "nTime"),
+  };
+}
+
+function parseCurve(value: unknown): EquityPoint[] {
+  if (!Array.isArray(value)) return [];
+  const points: EquityPoint[] = [];
+  for (const item of value) {
+    const row = asRecord(item);
+    const t = asString(row.t ?? row.date ?? row.time);
+    const eur = asNumber(row.eur ?? row.equity ?? row.value);
+    if (!t || eur == null) continue;
+    points.push({ t, eur });
+  }
+  return points.sort((a, b) => a.t.localeCompare(b.t));
+}
+
+export function parseTrade(value: unknown): RadarTrade | null {
+  if (value == null) return null;
+  if (typeof value !== "object" || Array.isArray(value)) return null;
+  const row = asRecord(value);
+  const history = Array.isArray(row.history)
+    ? row.history.map(parsePosition).filter((item): item is TradePosition => item != null)
+    : [];
+  return {
+    capitalEur: asNumber(row.capital_eur ?? row.capitalEur),
+    riskPct: asNumber(row.risk_pct ?? row.riskPct),
+    updatedAt: asString(row.updated_at ?? row.updatedAt) || null,
+    status: asString(row.status),
+    signals: Array.isArray(row.signals)
+      ? row.signals.map(parseSignal).filter((item): item is TradeSignal => item != null)
+      : [],
+    pairs: Array.isArray(row.pairs)
+      ? row.pairs.map(parseTradePair).filter((item): item is TradePair => item != null)
+      : [],
+    history,
+    stats: parseStats(row.stats),
+    statsRetro: parseStats(row.stats_retro ?? row.statsRetro),
+    equityCurve: parseCurve(row.equity_curve ?? row.equityCurve),
+    equityCurveRetro: parseCurve(row.equity_curve_retro ?? row.equityCurveRetro),
+    notes: parseStringList(row.notes),
+  };
+}
+
 function parseVetoes(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((item) => asString(item)).filter(Boolean);
@@ -220,6 +526,7 @@ export function parseRadar(input: unknown): RadarState | null {
     vetoes: parseVetoes(row.vetoes),
     sources: parseSources(row.sources),
     changed: row.changed === true,
+    trade: parseTrade(row.trade),
   };
 }
 
@@ -244,6 +551,86 @@ export function parseRadarHistory(input: unknown): RadarHistoryEntry[] {
     });
   }
   return entries.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+}
+
+
+export function isTradeStale(updatedAt: string | null, now = Date.now()): boolean {
+  if (!updatedAt) return true;
+  const stamp = Date.parse(updatedAt);
+  if (Number.isNaN(stamp)) return true;
+  return now - stamp > TRADE_STALE_MS;
+}
+
+export function pnlPercent(pnl: number | null, capital: number | null): number | null {
+  if (pnl == null || capital == null || capital === 0) return null;
+  return (pnl / capital) * 100;
+}
+
+export function formatSignedEur(value: number | null): string {
+  if (value == null) return "—";
+  const formatted = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(Math.abs(value));
+  if (value > 0) return `+${formatted}`;
+  if (value < 0) return `−${formatted}`;
+  return formatted;
+}
+
+export function formatPctPoints(value: number | null, digits = 1): string {
+  if (value == null) return "—";
+  return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value)} %`;
+}
+
+export function formatPrice(value: number | null): string {
+  if (value == null) return "—";
+  const abs = Math.abs(value);
+  const digits = abs >= 1000 ? 1 : abs >= 100 ? 2 : abs >= 1 ? 3 : 6;
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: digits }).format(value);
+}
+
+export function formatLeverage(value: number | null): string {
+  if (value == null) return "—";
+  return `×${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(value)}`;
+}
+
+export function formatR(value: number | null): string {
+  if (value == null) return "—";
+  const body = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(Math.abs(value));
+  if (value > 0) return `+${body} R`;
+  if (value < 0) return `−${body} R`;
+  return `${body} R`;
+}
+
+export function formatCompactUsd(value: number | null): string {
+  if (value == null) return "—";
+  const abs = Math.abs(value);
+  const sign = value < 0 ? "−" : "";
+  if (abs >= 1_000_000_000) return `${sign}${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(abs / 1_000_000_000)} Md$`;
+  if (abs >= 1_000_000) return `${sign}${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(abs / 1_000_000)} M$`;
+  if (abs >= 1_000) return `${sign}${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(abs / 1_000)} k$`;
+  return `${sign}${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(abs)} $`;
+}
+
+export function formatFunding(value: number | null): string {
+  if (value == null) return "—";
+  return formatPctPoints(value * 100, 4);
+}
+
+export function formatParisDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function positionsForKind(history: TradePosition[], kind: TradeKind): TradePosition[] {
+  return history
+    .filter((item) => (item.kind ?? "live") === kind)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.exitDate || "").localeCompare(a.exitDate || ""));
 }
 
 export function isRadarStale(updatedAt: string, now = Date.now()): boolean {

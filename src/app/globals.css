@@ -508,3 +508,71 @@ select.sys-select { color: #efeaff; }
 }
 .radar-timeline-day { font-size: 0.75rem; color: #a99fcf; text-transform: capitalize; }
 .radar-timeline-lights { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.radar-toggle {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(7, 6, 13, 0.55);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+}
+.radar-toggle-btn {
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #a99fcf;
+}
+.radar-toggle-btn[aria-selected="true"] {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(145deg, #7c3aed, #a855f7);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+}
+.radar-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.radar-chart-line {
+  fill: none;
+  stroke: #c4b5fd;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.7));
+}
+.radar-chart-dot { fill: #ede9fe; }
+.radar-chart-base {
+  stroke: rgba(167, 139, 250, 0.35);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+.radar-chart-caption {
+  fill: #a99fcf;
+  font-size: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.radar-signal, .radar-trade, .radar-pair {
+  padding: 0.85rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(7, 6, 13, 0.45);
+  border: 1px solid rgba(167, 139, 250, 0.16);
+}
+.radar-pair summary { list-style: none; }
+.radar-pair summary::-webkit-details-marker { display: none; }
+.radar-side, .radar-result {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: fit-content;
+}
+.radar-side-long, .radar-result-gagnant { color: #bbf7d0; background: rgba(34, 197, 94, 0.16); }
+.radar-side-short, .radar-result-perdant { color: #fecaca; background: rgba(239, 68, 68, 0.16); }
+.radar-result-ouvert { color: #ddd6fe; background: rgba(139, 92, 246, 0.2); }
+.radar-result-temps { color: #fde68a; background: rgba(245, 158, 11, 0.16); }
+.radar-result-unknown { color: #a99fcf; background: rgba(255, 255, 255, 0.06); }

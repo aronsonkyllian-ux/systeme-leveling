@@ -18,6 +18,7 @@ import {
   type RadarSide,
   type RadarState,
 } from "@/lib/radar";
+import { RadarTrades } from "@/components/views/radar-trades";
 
 type Live = "loading" | "ok" | "offline" | "empty";
 
@@ -245,6 +246,8 @@ export function RadarView() {
             <SideCard kicker="verdict A" side={state.A} plan />
             <SideCard kicker="verdict B" side={state.B} />
           </div>
+
+          {state.trade ? <RadarTrades trade={state.trade} /> : null}
 
           <SystemPanel kicker="marché" title="Aperçu du jour">
             <MarketStrip state={state} />
