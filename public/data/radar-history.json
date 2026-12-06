@@ -1,0 +1,18 @@
+[
+  {
+    "updated_at": "2026-12-06T09:03:19.087854+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "XLM-USDT",
+    "btc": 43689.5,
+    "eth": 1388.83,
+    "fng": 8,
+    "regime": "chute"
+  }
+]
