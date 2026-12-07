@@ -14,5 +14,21 @@
     "eth": 1388.83,
     "fng": 8,
     "regime": "chute"
+  },
+  {
+    "updated_at": "2026-12-07T07:17:21.009811+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "RAY-USDT",
+    "btc": 48109.2,
+    "eth": 1491.27,
+    "fng": 6,
+    "regime": "chute"
   }
 ]

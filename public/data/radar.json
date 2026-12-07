@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-06T09:03:19.087854+00:00",
+  "updated_at": "2026-12-07T07:17:21.009811+00:00",
   "A": {
     "light": "orange",
     "label": "🟠 se préparer",
@@ -8,15 +8,15 @@
     "summary": "ETH a bien baissé, mais pas encore de stabilisation.",
     "reasons": [
       {
-        "text": "ETH 1388.83 USDT (≈ 1288.51 EUR) : -15.9 % sur 7 j, -38.3 % sur 30 j, -50.5 % sous le plus haut 90 j (2807.67), -72.0 % sous son record de 4957.98",
+        "text": "ETH 1491.27 USDT (≈ 1378.20 EUR) : -10.2 % sur 7 j, -33.2 % sur 30 j, -46.9 % sous le plus haut 90 j (2807.67), -69.9 % sous son record de 4957.98",
         "source": "OKX ETH-USDT 1D + 1M"
       },
       {
-        "text": "Stabilisation ETH : 0/5 critères (❌ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.59 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1608.87); ❌ prix au-dessus de l'EMA20 4h (1463.97); ❌ variation 7 j contenue (|-15.9 %| ≤ 8 %))",
+        "text": "Stabilisation ETH : 1/5 critères (❌ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.75 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1602.8); ✅ prix au-dessus de l'EMA20 4h (1454.92); ❌ variation 7 j contenue (|-10.2 %| ≤ 8 %))",
         "source": "OKX ETH-USDT 1D/4H"
       },
       {
-        "text": "Fear & Greed 8 (« Extreme Fear »), il y a 7 j : 11, plus bas 30 j : 6",
+        "text": "Fear & Greed 6 (« Extreme Fear »), il y a 7 j : 19, plus bas 30 j : 6",
         "source": "alternative.me"
       },
       {
@@ -24,19 +24,23 @@
         "source": "Farside"
       },
       {
-        "text": "Funding ETH moy. 3 j -0.0001 % / 8 h ; OI contrats -19.4 % sur 7 j ; ratio comptes long/short 2.50",
+        "text": "Funding ETH moy. 3 j -0.0018 % / 8 h ; OI contrats -12.7 % sur 7 j ; ratio comptes long/short 2.44",
         "source": "OKX public/rubik"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin Hits 6-Week Low After Binance Hack, Triggering $1.6B In Liquidations - Stocktwits »",
-        "source": "GoogleNews/Stocktwits"
+        "text": "Veto V3 : hack ≥ 100 M$ : « $293M Kelp DAO Hack Wipes $8B From Aave's TVL - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Hack: FBI Links TraderTraitor to $6.3B Theft - JournalArta »",
-        "source": "GoogleNews/JournalArta"
+        "text": "Veto V3 : hack ≥ 100 M$ : « Coldcard Hack Tops $100M as Galaxy Flags Possible 4th Wave - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
       },
       {
-        "text": "Veto V4 : ETH a fait un nouveau plus bas 30 j il y a 0 j",
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Says Fake Job Interview, Internal AI Tool Opened Door to $6.34B Hack - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
+      },
+      {
+        "text": "Veto V4 : ETH a fait un nouveau plus bas 30 j il y a 1 j",
         "source": "OKX ETH-USDT 1D"
       }
     ],
@@ -65,15 +69,15 @@
     "light": "red",
     "label": "🔴 attendre",
     "title": "Bot DCA intelligent",
-    "coin": "XLM-USDT",
-    "summary": "Marché en chute : ne pas lancer le bot maintenant. Crypto prévue le moment venu : XLM-USDT.",
+    "coin": "RAY-USDT",
+    "summary": "Marché en chute : ne pas lancer le bot maintenant. Crypto prévue le moment venu : RAY-USDT.",
     "reasons": [
       {
-        "text": "Régime marché (BTC) : chute — BTC 43690 USDT, -26.6 % sur 7 j, -42.5 % sur 30 j, -50.0 % sous le plus haut 90 j ; stabilisation 0/5",
+        "text": "Régime marché (BTC) : chute — BTC 48109 USDT, -19.8 % sur 7 j, -36.6 % sur 30 j, -45.0 % sous le plus haut 90 j ; stabilisation 1/5",
         "source": "OKX BTC-USDT 1D/4H"
       },
       {
-        "text": "Dominance BTC 53.8 %, capitalisation totale -4.0 % sur 24 h",
+        "text": "Dominance BTC 55.2 %, capitalisation totale +2.6 % sur 24 h",
         "source": "CoinGecko /global"
       },
       {
@@ -81,24 +85,28 @@
         "source": "Farside"
       },
       {
-        "text": "Liquidations BTC sur OKX (100 derniers ordres, 0.7 h) : longs 0.5 M$, shorts 0.0 M$",
+        "text": "Liquidations BTC sur OKX (100 derniers ordres, 0.5 h) : longs 0.3 M$, shorts 0.1 M$",
         "source": "OKX liquidation-orders"
       },
       {
-        "text": "Sélectionneur DCA : 2 crypto(s) passent le filtre anti-chute (HYPE-USDT, XLM-USDT) ; rapport du 06/12 09:34",
+        "text": "Sélectionneur DCA : 14 crypto(s) passent le filtre anti-chute (RAY-USDT, JUP-USDT, ARB-USDT, HYPE-USDT, SUI-USDT, ADA-USDT, XRP-USDT, SHIB-USDT, BCH-USDT, LINK-USDT, OKB-USDT, SOL-USDT, XLM-USDT, DOGE-USDT) ; rapport du 07/12 08:15",
         "source": "data/dca_report.txt"
       },
       {
-        "text": "Veto V1 : régime de marché = chute (BTC) : variation 7 j -26.6 % (≤ -10 %); nouveau plus bas 30 j il y a 0 j (40787.1)",
+        "text": "Veto V1 : régime de marché = chute (BTC) : variation 7 j -19.8 % (≤ -10 %); nouveau plus bas 30 j il y a 1 j (40787.1)",
         "source": "OKX BTC-USDT 1D/4H"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin Hits 6-Week Low After Binance Hack, Triggering $1.6B In Liquidations - Stocktwits »",
-        "source": "GoogleNews/Stocktwits"
+        "text": "Veto V3 : hack ≥ 100 M$ : « $293M Kelp DAO Hack Wipes $8B From Aave's TVL - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Hack: FBI Links TraderTraitor to $6.3B Theft - JournalArta »",
-        "source": "GoogleNews/JournalArta"
+        "text": "Veto V3 : hack ≥ 100 M$ : « Coldcard Hack Tops $100M as Galaxy Flags Possible 4th Wave - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Says Fake Job Interview, Internal AI Tool Opened Door to $6.34B Hack - CoinMarketCap »",
+        "source": "GoogleNews/CoinMarketCap"
       },
       {
         "text": "Quand arrêter le bot : arrêter (ou ne pas relancer après la vente en cours) si le radar repasse en « chute » ; arrêter si la crypto ne passe plus le filtre DCA (chute libre / pic / drapeau rouge dur) ; si tous les achats de sécurité sont faits et le prix descend encore de 10 % sous le dernier palier : arrêter, décision prise à l'avance (vendre ou garder le sac) ; si le sac reste plein plus de 30 jours : réévaluer avec le radar",
@@ -108,18 +116,19 @@
     "bot": null
   },
   "market": {
-    "btc": 43689.5,
-    "eth": 1388.83,
-    "fng": 8,
+    "btc": 48109.2,
+    "eth": 1491.27,
+    "fng": 6,
     "regime": "chute",
     "eth_regime": "chute",
     "etf_btc5": -1799.0,
     "etf_eth5": -364.7
   },
   "vetoes": [
-    "V1 régime de marché = chute (BTC) : variation 7 j -26.6 % (≤ -10 %); nouveau plus bas 30 j il y a 0 j (40787.1)",
-    "V3 hack ≥ 100 M$ : « Bitcoin Hits 6-Week Low After Binance Hack, Triggering $1.6B In Liquidations - Stocktwits »",
-    "V3 hack ≥ 100 M$ : « Binance Hack: FBI Links TraderTraitor to $6.3B Theft - JournalArta »"
+    "V1 régime de marché = chute (BTC) : variation 7 j -19.8 % (≤ -10 %); nouveau plus bas 30 j il y a 1 j (40787.1)",
+    "V3 hack ≥ 100 M$ : « $293M Kelp DAO Hack Wipes $8B From Aave's TVL - CoinMarketCap »",
+    "V3 hack ≥ 100 M$ : « Coldcard Hack Tops $100M as Galaxy Flags Possible 4th Wave - CoinMarketCap »",
+    "V3 hack ≥ 100 M$ : « Binance Says Fake Job Interview, Internal AI Tool Opened Door to $6.34B Hack - CoinMarketCap »"
   ],
   "sources": {
     "okx_candles_btc_eth": "OK",
@@ -137,14 +146,14 @@
     "news_CoinDesk": "ÉCHEC: HTTP Error 429: Too Many Requests",
     "news_CryptoPanic": "ÉCHEC: HTTP Error 403: Forbidden",
     "googlenews_macro_fed": "OK (100 titres)",
-    "googlenews_etf": "OK (46 titres)",
-    "googlenews_regulation": "OK (66 titres)",
-    "googlenews_hacks": "OK (49 titres)",
-    "x_mcp": "OK (4 comptes, 10 stories X ; âge 0.1 h)",
-    "selecteur_dca": "OK (dca_last.json, âge 0.5 h)",
-    "selecteur_momentum": "OK (last_scan.json, âge 1.8 h)"
+    "googlenews_etf": "OK (43 titres)",
+    "googlenews_regulation": "OK (63 titres)",
+    "googlenews_hacks": "OK (47 titres)",
+    "x_mcp": "OK (4 comptes, 10 stories X ; âge 0.0 h)",
+    "selecteur_dca": "OK (dca_last.json, âge 0.0 h)",
+    "selecteur_momentum": "OK (last_scan.json, âge 0.0 h)"
   },
-  "changed": false,
+  "changed": true,
   "trade": {
     "capital_eur": 50.0,
     "risk_pct": 1.5,
