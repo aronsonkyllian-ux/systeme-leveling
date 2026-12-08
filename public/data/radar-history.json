@@ -30,5 +30,21 @@
     "eth": 1491.27,
     "fng": 6,
     "regime": "chute"
+  },
+  {
+    "updated_at": "2026-12-08T07:24:28.567854+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "AVAX-USDT",
+    "btc": 47344.3,
+    "eth": 1433.52,
+    "fng": 7,
+    "regime": "chute"
   }
 ]
