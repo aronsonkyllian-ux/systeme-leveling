@@ -46,5 +46,21 @@
     "eth": 1433.52,
     "fng": 7,
     "regime": "chute"
+  },
+  {
+    "updated_at": "2026-12-09T07:28:51.741037+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "ALGO-USDT",
+    "btc": 48228.0,
+    "eth": 1438.0,
+    "fng": 5,
+    "regime": "chute"
   }
 ]
