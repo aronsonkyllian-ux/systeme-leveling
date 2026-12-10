@@ -62,5 +62,21 @@
     "eth": 1438.0,
     "fng": 5,
     "regime": "chute"
+  },
+  {
+    "updated_at": "2026-12-10T07:25:18.337826+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "SUI-USDT",
+    "btc": 48568.8,
+    "eth": 1484.64,
+    "fng": 5,
+    "regime": "chute"
   }
 ]

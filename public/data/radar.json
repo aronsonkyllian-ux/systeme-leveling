@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-09T07:28:51.741037+00:00",
+  "updated_at": "2026-12-10T07:25:18.337826+00:00",
   "A": {
     "light": "orange",
     "label": "🟠 se préparer",
@@ -8,24 +8,36 @@
     "summary": "ETH a bien baissé, mais pas encore de stabilisation.",
     "reasons": [
       {
-        "text": "ETH 1438.00 USDT (≈ 1322.57 EUR) : -15.4 % sur 7 j, -35.9 % sur 30 j, -48.8 % sous le plus haut 90 j (2807.67), -71.0 % sous son record de 4957.98",
+        "text": "ETH 1484.64 USDT (≈ 1364.84 EUR) : -11.0 % sur 7 j, -30.9 % sur 30 j, -47.1 % sous le plus haut 90 j (2807.67), -70.1 % sous son record de 4957.98",
         "source": "OKX ETH-USDT 1D + 1M"
       },
       {
-        "text": "Stabilisation ETH : 0/5 critères (❌ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.70 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1602.8); ❌ prix au-dessus de l'EMA20 4h (1445.76); ❌ variation 7 j contenue (|-15.4 %| ≤ 8 %))",
+        "text": "Stabilisation ETH : 1/5 critères (❌ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.78 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1602.8); ✅ prix au-dessus de l'EMA20 4h (1463.5); ❌ variation 7 j contenue (|-11.0 %| ≤ 8 %))",
         "source": "OKX ETH-USDT 1D/4H"
       },
       {
-        "text": "Fear & Greed 5 (« Extreme Fear »), il y a 7 j : 12, plus bas 30 j : 5",
+        "text": "Fear & Greed 5 (« Extreme Fear »), il y a 7 j : 13, plus bas 30 j : 5",
         "source": "alternative.me"
       },
       {
-        "text": "ETF ETH US : -22.6 M$ le 08 Dec 2026, -289.7 M$ sur 5 jours de bourse",
+        "text": "ETF ETH US : +6.1 M$ le 09 Dec 2026, -263.1 M$ sur 5 jours de bourse",
         "source": "Farside"
       },
       {
-        "text": "Funding ETH moy. 3 j -0.0014 % / 8 h ; OI contrats -20.0 % sur 7 j ; ratio comptes long/short 3.16",
+        "text": "Funding ETH moy. 3 j 0.0000 % / 8 h ; OI contrats -14.1 % sur 7 j ; ratio comptes long/short 2.38",
         "source": "OKX public/rubik"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin ETFs Pull In $632 Million in Two Days, Snapping Six-Week $7.8 Billion Drain - BigGo Finance »",
+        "source": "GoogleNews/BigGo Finance"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance locks down staff devices following $6.3B October hack - Crypto News »",
+        "source": "GoogleNews/Crypto News"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « FATF steps up global crypto compliance review after $6.3B Binance hack - Crypto News »",
+        "source": "GoogleNews/Crypto News"
       },
       {
         "text": "Veto V3 : hack ≥ 100 M$ : « Bybit CEO Ben Zhou opens up about the emotional toll of the $1.5B hack - Crypto Briefing »",
@@ -36,36 +48,8 @@
         "source": "GoogleNews/CoinMarketCap"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « What Abu Dhabi wants to know after Binance’s $6.34B hack - Crypto News »",
-        "source": "GoogleNews/Crypto News"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance’s Abu Dhabi regulator “quite glad” with exchange’s response after $6.3B hack - Cryptopolitan »",
-        "source": "GoogleNews/Cryptopolitan"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Abu Dhabi Regulator Probes Binance Governance, Vendor Oversight After $6.3 Billion Hack - BigGo Finance »",
-        "source": "GoogleNews/BigGo Finance"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Drift Exploiter's Tornado Cash Deposits Near $123M in Two Days - CoinMarketCap »",
-        "source": "GoogleNews/CoinMarketCap"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance News: Exchange Faces Abu Dhabi Scrutiny After $6.3B Crypto Hack - The Coin Republic »",
-        "source": "GoogleNews/The Coin Republic"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Abu Dhabi Regulator Reviews Binance Governance After $6.3B Crypto Hack - The Crypto Times »",
-        "source": "GoogleNews/The Crypto Times"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Bybit Adopts Zero-Trust Model After $1.4B Ether Hack - Wisevoter »",
-        "source": "GoogleNews/Wisevoter"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « $2.85B of the $6.3B Binance Hack Is Frozen, Elliptic Says - Altcoin Buzz »",
-        "source": "GoogleNews/Altcoin Buzz"
+        "text": "Veto V3 : hack ≥ 100 M$ : « FATF Targets Crypto Regulatory Gaps After $6.3B Binance Hack - TronWeekly »",
+        "source": "GoogleNews/TronWeekly"
       }
     ],
     "plan": [
@@ -93,32 +77,44 @@
     "light": "red",
     "label": "🔴 attendre",
     "title": "Bot DCA intelligent",
-    "coin": "ALGO-USDT",
-    "summary": "Marché en chute : ne pas lancer le bot maintenant. Crypto prévue le moment venu : ALGO-USDT.",
+    "coin": "SUI-USDT",
+    "summary": "Marché en chute : ne pas lancer le bot maintenant. Crypto prévue le moment venu : SUI-USDT.",
     "reasons": [
       {
-        "text": "Régime marché (BTC) : chute — BTC 48228 USDT, -21.0 % sur 7 j, -36.6 % sur 30 j, -44.8 % sous le plus haut 90 j ; stabilisation 1/5",
+        "text": "Régime marché (BTC) : chute — BTC 48569 USDT, -18.6 % sur 7 j, -35.7 % sur 30 j, -44.4 % sous le plus haut 90 j ; stabilisation 1/5",
         "source": "OKX BTC-USDT 1D/4H"
       },
       {
-        "text": "Dominance BTC 54.7 %, capitalisation totale -0.8 % sur 24 h",
+        "text": "Dominance BTC 54.6 %, capitalisation totale +0.9 % sur 24 h",
         "source": "CoinGecko /global"
       },
       {
-        "text": "ETF BTC US : -15.9 M$ le 08 Dec 2026, -863.0 M$ sur 5 jours de bourse",
+        "text": "ETF BTC US : +177.1 M$ le 09 Dec 2026, -442.0 M$ sur 5 jours de bourse",
         "source": "Farside"
       },
       {
-        "text": "Liquidations BTC sur OKX (100 derniers ordres, 0.3 h) : longs 0.4 M$, shorts 0.8 M$",
+        "text": "Liquidations BTC sur OKX (100 derniers ordres, 0.1 h) : longs 0.5 M$, shorts 0.0 M$",
         "source": "OKX liquidation-orders"
       },
       {
-        "text": "Sélectionneur DCA : 12 crypto(s) passent le filtre anti-chute (ALGO-USDT, HYPE-USDT, SUI-USDT, AAVE-USDT, ADA-USDT, XRP-USDT, OKB-USDT, BCH-USDT, SOL-USDT, XLM-USDT, LTC-USDT, DOGE-USDT) ; rapport du 09/12 08:24",
+        "text": "Sélectionneur DCA : 14 crypto(s) passent le filtre anti-chute (AAVE-USDT, SUI-USDT, SHIB-USDT, ADA-USDT, OKB-USDT, XRP-USDT, BCH-USDT, LINK-USDT, XLM-USDT, SOL-USDT, LTC-USDT, DOGE-USDT, BTC-USDT, ETH-USDT) ; rapport du 10/12 08:23",
         "source": "data/dca_report.txt"
       },
       {
-        "text": "Veto V1 : régime de marché = chute (BTC) : variation 7 j -21.0 % (≤ -10 %)",
+        "text": "Veto V1 : régime de marché = chute (BTC) : variation 7 j -18.6 % (≤ -10 %)",
         "source": "OKX BTC-USDT 1D/4H"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Bitcoin ETFs Pull In $632 Million in Two Days, Snapping Six-Week $7.8 Billion Drain - BigGo Finance »",
+        "source": "GoogleNews/BigGo Finance"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance locks down staff devices following $6.3B October hack - Crypto News »",
+        "source": "GoogleNews/Crypto News"
+      },
+      {
+        "text": "Veto V3 : hack ≥ 100 M$ : « FATF steps up global crypto compliance review after $6.3B Binance hack - Crypto News »",
+        "source": "GoogleNews/Crypto News"
       },
       {
         "text": "Veto V3 : hack ≥ 100 M$ : « Bybit CEO Ben Zhou opens up about the emotional toll of the $1.5B hack - Crypto Briefing »",
@@ -129,36 +125,8 @@
         "source": "GoogleNews/CoinMarketCap"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « What Abu Dhabi wants to know after Binance’s $6.34B hack - Crypto News »",
-        "source": "GoogleNews/Crypto News"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance’s Abu Dhabi regulator “quite glad” with exchange’s response after $6.3B hack - Cryptopolitan »",
-        "source": "GoogleNews/Cryptopolitan"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Abu Dhabi Regulator Probes Binance Governance, Vendor Oversight After $6.3 Billion Hack - BigGo Finance »",
-        "source": "GoogleNews/BigGo Finance"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Drift Exploiter's Tornado Cash Deposits Near $123M in Two Days - CoinMarketCap »",
-        "source": "GoogleNews/CoinMarketCap"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance News: Exchange Faces Abu Dhabi Scrutiny After $6.3B Crypto Hack - The Coin Republic »",
-        "source": "GoogleNews/The Coin Republic"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Abu Dhabi Regulator Reviews Binance Governance After $6.3B Crypto Hack - The Crypto Times »",
-        "source": "GoogleNews/The Crypto Times"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Bybit Adopts Zero-Trust Model After $1.4B Ether Hack - Wisevoter »",
-        "source": "GoogleNews/Wisevoter"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « $2.85B of the $6.3B Binance Hack Is Frozen, Elliptic Says - Altcoin Buzz »",
-        "source": "GoogleNews/Altcoin Buzz"
+        "text": "Veto V3 : hack ≥ 100 M$ : « FATF Targets Crypto Regulatory Gaps After $6.3B Binance Hack - TronWeekly »",
+        "source": "GoogleNews/TronWeekly"
       },
       {
         "text": "Quand arrêter le bot : arrêter (ou ne pas relancer après la vente en cours) si le radar repasse en « chute » ; arrêter si la crypto ne passe plus le filtre DCA (chute libre / pic / drapeau rouge dur) ; si tous les achats de sécurité sont faits et le prix descend encore de 10 % sous le dernier palier : arrêter, décision prise à l'avance (vendre ou garder le sac) ; si le sac reste plein plus de 30 jours : réévaluer avec le radar",
@@ -168,26 +136,22 @@
     "bot": null
   },
   "market": {
-    "btc": 48228.0,
-    "eth": 1438.0,
+    "btc": 48568.8,
+    "eth": 1484.64,
     "fng": 5,
     "regime": "chute",
     "eth_regime": "chute",
-    "etf_btc5": -863.0000000000001,
-    "etf_eth5": -289.7
+    "etf_btc5": -442.0000000000001,
+    "etf_eth5": -263.1
   },
   "vetoes": [
-    "V1 régime de marché = chute (BTC) : variation 7 j -21.0 % (≤ -10 %)",
+    "V1 régime de marché = chute (BTC) : variation 7 j -18.6 % (≤ -10 %)",
+    "V3 hack ≥ 100 M$ : « Bitcoin ETFs Pull In $632 Million in Two Days, Snapping Six-Week $7.8 Billion Drain - BigGo Finance »",
+    "V3 hack ≥ 100 M$ : « Binance locks down staff devices following $6.3B October hack - Crypto News »",
+    "V3 hack ≥ 100 M$ : « FATF steps up global crypto compliance review after $6.3B Binance hack - Crypto News »",
     "V3 hack ≥ 100 M$ : « Bybit CEO Ben Zhou opens up about the emotional toll of the $1.5B hack - Crypto Briefing »",
     "V3 hack ≥ 100 M$ : « WazirX Wins Court Approval for $234M Hack Recovery Plan - CoinMarketCap »",
-    "V3 hack ≥ 100 M$ : « What Abu Dhabi wants to know after Binance’s $6.34B hack - Crypto News »",
-    "V3 hack ≥ 100 M$ : « Binance’s Abu Dhabi regulator “quite glad” with exchange’s response after $6.3B hack - Cryptopolitan »",
-    "V3 hack ≥ 100 M$ : « Abu Dhabi Regulator Probes Binance Governance, Vendor Oversight After $6.3 Billion Hack - BigGo Finance »",
-    "V3 hack ≥ 100 M$ : « Drift Exploiter's Tornado Cash Deposits Near $123M in Two Days - CoinMarketCap »",
-    "V3 hack ≥ 100 M$ : « Binance News: Exchange Faces Abu Dhabi Scrutiny After $6.3B Crypto Hack - The Coin Republic »",
-    "V3 hack ≥ 100 M$ : « Abu Dhabi Regulator Reviews Binance Governance After $6.3B Crypto Hack - The Crypto Times »",
-    "V3 hack ≥ 100 M$ : « Bybit Adopts Zero-Trust Model After $1.4B Ether Hack - Wisevoter »",
-    "V3 hack ≥ 100 M$ : « $2.85B of the $6.3B Binance Hack Is Frozen, Elliptic Says - Altcoin Buzz »"
+    "V3 hack ≥ 100 M$ : « FATF Targets Crypto Regulatory Gaps After $6.3B Binance Hack - TronWeekly »"
   ],
   "sources": {
     "okx_candles_btc_eth": "OK",
@@ -197,19 +161,19 @@
     "okx_open_interest": "OK",
     "okx_long_short_ratio": "OK",
     "okx_liquidations": "OK (OKX seulement, 100 derniers ordres)",
-    "farside_etf_btc": "OK (dernier jour 08 Dec 2026)",
-    "farside_etf_eth": "OK (dernier jour 08 Dec 2026)",
+    "farside_etf_btc": "OK (dernier jour 09 Dec 2026)",
+    "farside_etf_eth": "OK (dernier jour 09 Dec 2026)",
     "news_Cointelegraph": "OK",
     "news_Decrypt": "OK",
     "news_TheBlock": "OK",
     "news_CoinDesk": "ÉCHEC: HTTP Error 429: Too Many Requests",
     "news_CryptoPanic": "ÉCHEC: HTTP Error 403: Forbidden",
     "googlenews_macro_fed": "OK (100 titres)",
-    "googlenews_etf": "OK (88 titres)",
+    "googlenews_etf": "OK (100 titres)",
     "googlenews_regulation": "OK (100 titres)",
-    "googlenews_hacks": "OK (54 titres)",
+    "googlenews_hacks": "OK (49 titres)",
     "x_mcp": "OK (4 comptes, 10 stories X ; âge 0.1 h)",
-    "selecteur_dca": "OK (dca_last.json, âge 0.1 h)",
+    "selecteur_dca": "OK (dca_last.json, âge 0.0 h)",
     "selecteur_momentum": "OK (last_scan.json, âge 0.1 h)"
   },
   "changed": true,
