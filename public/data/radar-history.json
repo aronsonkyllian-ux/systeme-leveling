@@ -94,5 +94,21 @@
     "eth": 1449.15,
     "fng": 5,
     "regime": "chute"
+  },
+  {
+    "updated_at": "2026-12-12T07:25:53.650632+00:00",
+    "A": {
+      "light": "orange",
+      "label": "🟠 se préparer"
+    },
+    "B": {
+      "light": "red",
+      "label": "🔴 attendre"
+    },
+    "coin": "PEPE-USDT",
+    "btc": 47609.2,
+    "eth": 1462.81,
+    "fng": 7,
+    "regime": "stabilisation"
   }
 ]
