@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T07:25:53.650632+00:00",
+  "updated_at": "2026-12-13T07:24:08.670511+00:00",
   "A": {
     "light": "orange",
     "label": "🟠 se préparer",
@@ -8,15 +8,15 @@
     "summary": "ETH a bien baissé, mais pas encore de stabilisation.",
     "reasons": [
       {
-        "text": "ETH 1462.81 USDT (≈ 1357.96 EUR) : -6.1 % sur 7 j, -29.5 % sur 30 j, -47.9 % sous le plus haut 90 j (2807.67), -70.5 % sous son record de 4957.98",
+        "text": "ETH 1490.78 USDT (≈ 1382.59 EUR) : +15.7 % sur 7 j, -25.8 % sur 30 j, -46.9 % sous le plus haut 90 j (2807.67), -69.9 % sous son record de 4957.98",
         "source": "OKX ETH-USDT 1D + 1M"
       },
       {
-        "text": "Stabilisation ETH : 3/5 critères (✅ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.81 ≤ 0.8); ❌ plus bas plus haut (bas 7 j 1243 > bas 7 j précédents 1479.07); ✅ prix au-dessus de l'EMA20 4h (1456.06); ✅ variation 7 j contenue (|-6.1 %| ≤ 8 %))",
+        "text": "Stabilisation ETH : 3/5 critères (✅ pas de nouveau plus bas 30 j depuis ≥ 5 j; ❌ volatilité qui se calme (7 j/30 j = 1.08 ≤ 0.8); ✅ plus bas plus haut (bas 7 j 1272.54 > bas 7 j précédents 1243); ✅ prix au-dessus de l'EMA20 4h (1460.12); ❌ variation 7 j contenue (|+15.7 %| ≤ 8 %))",
         "source": "OKX ETH-USDT 1D/4H"
       },
       {
-        "text": "Fear & Greed 7 (« Extreme Fear »), il y a 7 j : 9, plus bas 30 j : 5",
+        "text": "Fear & Greed 7 (« Extreme Fear »), il y a 7 j : 8, plus bas 30 j : 5",
         "source": "alternative.me"
       },
       {
@@ -24,48 +24,16 @@
         "source": "Farside"
       },
       {
-        "text": "Funding ETH moy. 3 j 0.0001 % / 8 h ; OI contrats -14.9 % sur 7 j ; ratio comptes long/short 2.82",
+        "text": "Funding ETH moy. 3 j 0.0001 % / 8 h ; OI contrats +10.4 % sur 7 j ; ratio comptes long/short 2.50",
         "source": "OKX public/rubik"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Kraken Faces Lawsuit Over Alleged Disclosure of Customer Data to Belarus - Kriptofoni »",
-        "source": "GoogleNews/Kriptofoni"
       },
       {
         "text": "Veto V3 : hack ≥ 100 M$ : « FATF Opens Review After $6.3B Binance Hack - Briefs Finance »",
         "source": "GoogleNews/Briefs Finance"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance restricts staff laptops and software downloads after $6.3 billion hack - PrimeXBT »",
-        "source": "GoogleNews/PrimeXBT"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Chainflip could need $3.6 billion in swaps to raise enough fees to cover its $12.6 million hack - CryptoSlate »",
-        "source": "GoogleNews/CryptoSlate"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Aims to Avoid a New Nightmare: The Costly Lessons from the $6 Billion Hack - WEEX »",
-        "source": "GoogleNews/WEEX"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Fixes Vulnerability Exposing Private Trading Data, Weeks After $6.3B Hack - Bitcoin News »",
-        "source": "GoogleNews/Bitcoin News"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Binance IT Security Hack Prompts Primary Laptop Travel Ban - The Cryptonomist »",
-        "source": "GoogleNews/The Cryptonomist"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-        "source": "GoogleNews/Coinfomania"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-        "source": "GoogleNews/Coinfomania"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Binance Hack Aftermath: Exchange Bans Staff from Traveling with Primary Work Laptops - Blockonomi »",
-        "source": "GoogleNews/Blockonomi"
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Tightens Employee Laptop and Software Rules Following Reported $6.3 Billion Hack - Hokanews »",
+        "source": "GoogleNews/Hokanews"
       }
     ],
     "plan": [
@@ -97,11 +65,11 @@
     "summary": "Marché en stabilisation : ne pas lancer le bot maintenant. Crypto prévue le moment venu : PEPE-USDT.",
     "reasons": [
       {
-        "text": "Régime marché (BTC) : stabilisation — BTC 47609 USDT, -6.9 % sur 7 j, -35.7 % sur 30 j, -45.5 % sous le plus haut 90 j ; stabilisation 3/5",
+        "text": "Régime marché (BTC) : stabilisation — BTC 48511 USDT, +14.8 % sur 7 j, -32.4 % sur 30 j, -44.5 % sous le plus haut 90 j ; stabilisation 3/5",
         "source": "OKX BTC-USDT 1D/4H"
       },
       {
-        "text": "Dominance BTC 54.3 %, capitalisation totale -1.5 % sur 24 h",
+        "text": "Dominance BTC 54.5 %, capitalisation totale -1.3 % sur 24 h",
         "source": "CoinGecko /global"
       },
       {
@@ -109,52 +77,20 @@
         "source": "Farside"
       },
       {
-        "text": "Liquidations BTC sur OKX (100 derniers ordres, 2.6 h) : longs 0.0 M$, shorts 0.4 M$",
+        "text": "Liquidations BTC sur OKX (100 derniers ordres, 2.0 h) : longs 0.5 M$, shorts 0.9 M$",
         "source": "OKX liquidation-orders"
       },
       {
-        "text": "Sélectionneur DCA : 14 crypto(s) passent le filtre anti-chute (PEPE-USDT, ALGO-USDT, SUI-USDT, OKB-USDT, ADA-USDT, XRP-USDT, LINK-USDT, BCH-USDT, XLM-USDT, LTC-USDT, SOL-USDT, DOGE-USDT, ETH-USDT, PI-USDT) ; rapport du 12/12 08:24",
+        "text": "Sélectionneur DCA : 11 crypto(s) passent le filtre anti-chute (PEPE-USDT, SUI-USDT, XRP-USDT, ADA-USDT, LINK-USDT, OKB-USDT, LTC-USDT, BNB-USDT, DOGE-USDT, ETH-USDT, PI-USDT) ; rapport du 13/12 08:23",
         "source": "data/dca_report.txt"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Kraken Faces Lawsuit Over Alleged Disclosure of Customer Data to Belarus - Kriptofoni »",
-        "source": "GoogleNews/Kriptofoni"
       },
       {
         "text": "Veto V3 : hack ≥ 100 M$ : « FATF Opens Review After $6.3B Binance Hack - Briefs Finance »",
         "source": "GoogleNews/Briefs Finance"
       },
       {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance restricts staff laptops and software downloads after $6.3 billion hack - PrimeXBT »",
-        "source": "GoogleNews/PrimeXBT"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Chainflip could need $3.6 billion in swaps to raise enough fees to cover its $12.6 million hack - CryptoSlate »",
-        "source": "GoogleNews/CryptoSlate"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Aims to Avoid a New Nightmare: The Costly Lessons from the $6 Billion Hack - WEEX »",
-        "source": "GoogleNews/WEEX"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Fixes Vulnerability Exposing Private Trading Data, Weeks After $6.3B Hack - Bitcoin News »",
-        "source": "GoogleNews/Bitcoin News"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Binance IT Security Hack Prompts Primary Laptop Travel Ban - The Cryptonomist »",
-        "source": "GoogleNews/The Cryptonomist"
-      },
-      {
-        "text": "Veto V3 : hack ≥ 100 M$ : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-        "source": "GoogleNews/Coinfomania"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-        "source": "GoogleNews/Coinfomania"
-      },
-      {
-        "text": "Veto V3 : choc réglementaire sur un acteur majeur : « Binance Hack Aftermath: Exchange Bans Staff from Traveling with Primary Work Laptops - Blockonomi »",
-        "source": "GoogleNews/Blockonomi"
+        "text": "Veto V3 : hack ≥ 100 M$ : « Binance Tightens Employee Laptop and Software Rules Following Reported $6.3 Billion Hack - Hokanews »",
+        "source": "GoogleNews/Hokanews"
       },
       {
         "text": "Quand arrêter le bot : arrêter (ou ne pas relancer après la vente en cours) si le radar repasse en « chute » ; arrêter si la crypto ne passe plus le filtre DCA (chute libre / pic / drapeau rouge dur) ; si tous les achats de sécurité sont faits et le prix descend encore de 10 % sous le dernier palier : arrêter, décision prise à l'avance (vendre ou garder le sac) ; si le sac reste plein plus de 30 jours : réévaluer avec le radar",
@@ -164,8 +100,8 @@
     "bot": null
   },
   "market": {
-    "btc": 47609.2,
-    "eth": 1462.81,
+    "btc": 48511.1,
+    "eth": 1490.78,
     "fng": 7,
     "regime": "stabilisation",
     "eth_regime": "stabilisation",
@@ -173,16 +109,8 @@
     "etf_eth5": -21.700000000000003
   },
   "vetoes": [
-    "V3 choc réglementaire sur un acteur majeur : « Kraken Faces Lawsuit Over Alleged Disclosure of Customer Data to Belarus - Kriptofoni »",
     "V3 hack ≥ 100 M$ : « FATF Opens Review After $6.3B Binance Hack - Briefs Finance »",
-    "V3 hack ≥ 100 M$ : « Binance restricts staff laptops and software downloads after $6.3 billion hack - PrimeXBT »",
-    "V3 hack ≥ 100 M$ : « Chainflip could need $3.6 billion in swaps to raise enough fees to cover its $12.6 million hack - CryptoSlate »",
-    "V3 hack ≥ 100 M$ : « Binance Aims to Avoid a New Nightmare: The Costly Lessons from the $6 Billion Hack - WEEX »",
-    "V3 hack ≥ 100 M$ : « Binance Fixes Vulnerability Exposing Private Trading Data, Weeks After $6.3B Hack - Bitcoin News »",
-    "V3 choc réglementaire sur un acteur majeur : « Binance IT Security Hack Prompts Primary Laptop Travel Ban - The Cryptonomist »",
-    "V3 hack ≥ 100 M$ : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-    "V3 choc réglementaire sur un acteur majeur : « $6.3B Hack: Binance Implements Strict Laptop Travel Ban - Coinfomania »",
-    "V3 choc réglementaire sur un acteur majeur : « Binance Hack Aftermath: Exchange Bans Staff from Traveling with Primary Work Laptops - Blockonomi »"
+    "V3 hack ≥ 100 M$ : « Binance Tightens Employee Laptop and Software Rules Following Reported $6.3 Billion Hack - Hokanews »"
   ],
   "sources": {
     "okx_candles_btc_eth": "OK",
@@ -200,14 +128,14 @@
     "news_CoinDesk": "ÉCHEC: HTTP Error 429: Too Many Requests",
     "news_CryptoPanic": "ÉCHEC: HTTP Error 403: Forbidden",
     "googlenews_macro_fed": "OK (100 titres)",
-    "googlenews_etf": "OK (93 titres)",
+    "googlenews_etf": "OK (84 titres)",
     "googlenews_regulation": "OK (100 titres)",
-    "googlenews_hacks": "OK (53 titres)",
+    "googlenews_hacks": "OK (54 titres)",
     "x_mcp": "OK (4 comptes, 10 stories X ; âge 0.0 h)",
     "selecteur_dca": "OK (dca_last.json, âge 0.0 h)",
     "selecteur_momentum": "OK (last_scan.json, âge 0.0 h)"
   },
-  "changed": true,
+  "changed": false,
   "trade": {
     "capital_eur": 50.0,
     "risk_pct": 1.5,
