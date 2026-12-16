@@ -1,17 +1,17 @@
 {
   "id": "/systeme-leveling/",
-  "name": "Système — Kyllian",
-  "short_name": "Système",
-  "description": "Le Système : quêtes, sport, podcast, argent et Vinted.",
+  "name": "Mes Finances",
+  "short_name": "Finances",
+  "description": "Reste à vivre, budget du mois, projets, versements et ventes Vinted.",
   "start_url": "/systeme-leveling/",
   "scope": "/systeme-leveling/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#07060d",
-  "theme_color": "#07060d",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
   "lang": "fr",
   "dir": "ltr",
-  "categories": ["lifestyle", "health", "finance"],
+  "categories": ["finance", "productivity"],
   "icons": [
     {
       "src": "/systeme-leveling/icon-192.png",

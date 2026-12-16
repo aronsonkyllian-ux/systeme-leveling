@@ -1,4 +1,4 @@
-import type { AppState, PlayerProfile, Settings } from "@/lib/types";
+import { STATE_VERSION, type AppState, type Profile, type Settings } from "@/lib/types";
 
 function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]): T[] {
   const map = new Map<string, T>();
@@ -9,28 +9,13 @@ function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]):
   return [...map.values()].sort((left, right) => left.id.localeCompare(right.id));
 }
 
-function later(a: string | null, b: string | null): string | null {
-  if (!a) return b;
-  if (!b) return a;
-  return a >= b ? a : b;
-}
-
-function mergePlayer(a: PlayerProfile, b: PlayerProfile): PlayerProfile {
+function mergeProfile(a: Profile, b: Profile): Profile {
   const newer = a.updatedAt >= b.updatedAt ? a : b;
-  return {
-    ...newer,
-    startedOn: a.startedOn <= b.startedOn ? a.startedOn : b.startedOn,
-  };
+  return { ...newer, startedOn: a.startedOn <= b.startedOn ? a.startedOn : b.startedOn };
 }
 
 function mergeSettings(a: Settings, b: Settings): Settings {
-  const newer = a.updatedAt >= b.updatedAt ? a : b;
-  return {
-    ...newer,
-    dailyPopupSeenOn: later(a.dailyPopupSeenOn, b.dailyPopupSeenOn),
-    penaltySeenOn: later(a.penaltySeenOn, b.penaltySeenOn),
-    monthReportSeenFor: later(a.monthReportSeenFor, b.monthReportSeenFor),
-  };
+  return a.updatedAt >= b.updatedAt ? a : b;
 }
 
 function stable(value: unknown): string {
@@ -48,21 +33,16 @@ export function sameState(a: AppState, b: AppState): boolean {
 
 export function mergeStates(local: AppState, remote: AppState): AppState {
   return {
-    version: 1,
-    player: mergePlayer(local.player, remote.player),
+    version: STATE_VERSION,
+    profile: mergeProfile(local.profile, remote.profile),
     settings: mergeSettings(local.settings, remote.settings),
-    quests: mergeById(local.quests, remote.quests),
-    completions: mergeById(local.completions, remote.completions),
+    categories: mergeById(local.categories, remote.categories),
+    salaries: mergeById(local.salaries, remote.salaries),
     fixedExpenses: mergeById(local.fixedExpenses, remote.fixedExpenses),
     expenses: mergeById(local.expenses, remote.expenses),
-    salaries: mergeById(local.salaries, remote.salaries),
-    savings: mergeById(local.savings, remote.savings),
-    savingsGoals: mergeById(local.savingsGoals ?? [], remote.savingsGoals ?? []),
-    earnings: mergeById(local.earnings, remote.earnings),
-    cryptoBuys: mergeById(local.cryptoBuys ?? [], remote.cryptoBuys ?? []),
-    books: mergeById(local.books, remote.books),
-    podcastLog: mergeById(local.podcastLog ?? [], remote.podcastLog ?? []),
-    categoryBudgets: mergeById(local.categoryBudgets, remote.categoryBudgets),
-    achievements: mergeById(local.achievements, remote.achievements),
+    projects: mergeById(local.projects, remote.projects),
+    contributions: mergeById(local.contributions, remote.contributions),
+    versements: mergeById(local.versements, remote.versements),
+    vintedSales: mergeById(local.vintedSales, remote.vintedSales),
   };
 }

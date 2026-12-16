@@ -1,0 +1,264 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  bucketSplit,
+  buildReport,
+  monthsUntil,
+  nextPayDate,
+  projectProgress,
+  resteAVivre,
+  saleProfit,
+  versementSummary,
+  vintedSummary,
+} from "@/lib/finance";
+import { mergeStates } from "@/lib/merge";
+import { createInitialState, normalizeState } from "@/lib/migrate";
+import { PROJECT_IDS, type AppState } from "@/lib/types";
+
+const NOW = "2026-12-16T10:00:00.000Z";
+const LATER = "2026-12-16T11:00:00.000Z";
+const TODAY = "2026-12-16";
+
+function base(): AppState {
+  return createInitialState(TODAY, NOW);
+}
+
+function tracked(id: string) {
+  return { id, updatedAt: NOW, deletedAt: null };
+}
+
+function withMoney(): AppState {
+  const state = base();
+  return {
+    ...state,
+    settings: { ...state.settings, payDay: 28, planned: { tradeRepublic: 100, crypto: 50, projects: 150 }, updatedAt: NOW },
+    salaries: [{ ...tracked("2026-12"), month: "2026-12", amount: 2000 }],
+    fixedExpenses: [
+      { ...tracked("f1"), name: "Loyer", amount: 600, category: "Logement", kind: "fixe", debitDay: 5, fromMonth: "2026-01", untilMonth: null },
+      { ...tracked("f2"), name: "Assurance", amount: 40, category: "Logement", kind: "fixe", debitDay: 20, fromMonth: "2026-01", untilMonth: null },
+      { ...tracked("f3"), name: "Netflix", amount: 15, category: "Abonnements", kind: "abonnement", debitDay: null, fromMonth: "2026-01", untilMonth: null },
+      { ...tracked("f4"), name: "Ancien", amount: 99, category: "Autre", kind: "fixe", debitDay: null, fromMonth: "2026-01", untilMonth: "2026-10" },
+    ],
+    expenses: [
+      { ...tracked("e1"), date: "2026-12-02", amount: 80, category: "Alimentation", note: "courses", useful: "utile" },
+      { ...tracked("e2"), date: "2026-12-10", amount: 45, category: "Restaurants", note: "resto", useful: "inutile" },
+      { ...tracked("e3"), date: "2026-11-10", amount: 999, category: "Shopping", note: "", useful: "neutre" },
+    ],
+    versements: [{ ...tracked("v1"), date: "2026-12-03", account: "trade-republic", amount: 150, note: "" }],
+    contributions: [{ ...tracked("c1"), projectId: PROJECT_IDS.vacances, date: "2026-12-04", amount: 50, note: "" }],
+  };
+}
+
+describe("reste à vivre", () => {
+  it("retire les fixes (même non prélevés), les versements prévus et les dépenses variables", () => {
+    const result = resteAVivre(withMoney(), TODAY);
+    assert.equal(result.income, 2000);
+    assert.equal(result.fixedTotal, 655);
+    assert.equal(result.fixedPending, 55);
+    // Trade Republic : 150 réels > 100 prévus ; crypto : 50 prévus ; projets : 150 prévus > 50 réels.
+    assert.equal(result.plannedSavings, 350);
+    assert.equal(result.variable, 125);
+    assert.equal(result.reste, 2000 - 655 - 350 - 125);
+    assert.equal(result.nextPay, "2026-12-28");
+    assert.equal(result.daysToPay, 12);
+    assert.equal(result.perDay, Math.round((870 / 12) * 100) / 100);
+  });
+
+  it("calcule la prochaine paye, y compris les mois courts", () => {
+    assert.equal(nextPayDate("2026-12-16", 1), "2027-01-01");
+    assert.equal(nextPayDate("2026-12-28", 28), "2027-01-28");
+    assert.equal(nextPayDate("2027-02-10", 31), "2027-02-28");
+    assert.equal(nextPayDate("2027-01-31", 31), "2027-02-28");
+  });
+
+  it("signale une paye manquante", () => {
+    const result = resteAVivre(base(), TODAY);
+    assert.equal(result.salaryMissing, true);
+    assert.equal(result.reste, 0);
+  });
+});
+
+describe("50/30/20", () => {
+  it("répartit fixes et dépenses selon la catégorie, et compte versements et projets en épargne", () => {
+    const split = Object.fromEntries(bucketSplit(withMoney(), "2026-12").map((line) => [line.bucket, line]));
+    assert.equal(split.besoins.actual, 600 + 40 + 80);
+    assert.equal(split.envies.actual, 15 + 45);
+    assert.equal(split.epargne.actual, 200);
+    assert.equal(split.besoins.target, 1000);
+    assert.equal(split.envies.target, 600);
+    assert.equal(split.epargne.target, 400);
+    assert.equal(split.epargne.share, 0.1);
+  });
+
+  it("suit le changement de groupe d'une catégorie", () => {
+    const state = withMoney();
+    const next = {
+      ...state,
+      categories: state.categories.map((item) => (item.name === "Restaurants" ? { ...item, bucket: "besoins" as const } : item)),
+    };
+    const split = Object.fromEntries(bucketSplit(next, "2026-12").map((line) => [line.bucket, line]));
+    assert.equal(split.besoins.actual, 765);
+    assert.equal(split.envies.actual, 15);
+  });
+});
+
+describe("projets", () => {
+  it("compte les mois restants jusqu'à l'échéance", () => {
+    assert.equal(monthsUntil("2026-12-16", "2027-06-30"), 7);
+    assert.equal(monthsUntil("2026-12-16", "2027-06-01"), 6);
+    assert.equal(monthsUntil("2026-12-16", "2026-12-20"), 1);
+    assert.equal(monthsUntil("2026-12-16", "2026-12-01"), 0);
+  });
+
+  it("indique combien mettre par mois pour atteindre la cible", () => {
+    const state = withMoney();
+    const project = { ...state.projects.find((item) => item.id === PROJECT_IDS.vacances)!, target: 1450, deadline: "2027-06-30" };
+    const progress = projectProgress(state, project, TODAY);
+    assert.equal(progress.saved, 50);
+    assert.equal(progress.remaining, 1400);
+    assert.equal(progress.monthsLeft, 7);
+    assert.equal(progress.monthlyNeed, 200);
+    assert.equal(Math.round(progress.ratio * 1000), 34);
+    const noDeadline = projectProgress(state, { ...project, deadline: null }, TODAY);
+    assert.equal(noDeadline.monthlyNeed, null);
+    const noTarget = projectProgress(state, { ...project, target: null }, TODAY);
+    assert.equal(noTarget.target, null);
+    assert.equal(noTarget.ratio, 0);
+  });
+
+  it("propose 3 mois de charges fixes pour le fonds d'urgence tant qu'aucune cible n'est fixée", () => {
+    const state = withMoney();
+    const urgence = state.projects.find((item) => item.id === PROJECT_IDS.urgence)!;
+    const progress = projectProgress(state, urgence, TODAY);
+    assert.equal(progress.target, 655 * 3);
+    assert.equal(progress.suggested, true);
+    const chosen = projectProgress(state, { ...urgence, target: 1000 }, TODAY);
+    assert.equal(chosen.target, 1000);
+    assert.equal(chosen.suggested, false);
+  });
+
+  it("crée les projets par défaut avec des cibles vides", () => {
+    const names = base().projects.map((item) => [item.name, item.target]);
+    assert.deepEqual(names, [
+      ["Vacances de l'année", null],
+      ["Super projet vacances", null],
+      ["Fonds d'urgence", null],
+    ]);
+  });
+});
+
+describe("bilan, versements et Vinted", () => {
+  it("ne compte jamais versements et projets comme évitables, et donne le coût annuel des abonnements", () => {
+    const report = buildReport(withMoney(), "2026-12");
+    assert.equal(report.uselessTotal, 45);
+    assert.deepEqual(report.useless.map((item) => item.id), ["e2"]);
+    assert.equal(report.yearlySubscriptions, 180);
+    assert.equal(report.totals.saved, 200);
+    assert.equal(report.savingsRate, 0.1);
+  });
+
+  it("résume les versements par compte et depuis le début", () => {
+    const state = withMoney();
+    state.versements.push({ ...tracked("v2"), date: "2026-11-03", account: "crypto", amount: 70, note: "" });
+    const summary = versementSummary(state, "2026-12");
+    assert.equal(summary.month["trade-republic"], 150);
+    assert.equal(summary.month.crypto, 0);
+    assert.equal(summary.total.crypto, 70);
+    assert.equal(summary.grandTotal, 220);
+    assert.equal(summary.series.length, 12);
+    assert.equal(summary.series.at(-1)?.tradeRepublic, 150);
+  });
+
+  it("calcule le bénéfice Vinted hors budget", () => {
+    const state = withMoney();
+    state.vintedSales.push(
+      { ...tracked("s1"), date: "2026-12-05", item: "Veste", price: 40, cost: 15, fees: 2 },
+      { ...tracked("s2"), date: "2026-12-06", item: "Jean", price: 20, cost: null, fees: null },
+    );
+    assert.equal(saleProfit(state.vintedSales[0]), 23);
+    const summary = vintedSummary(state, "2026-12");
+    assert.equal(summary.revenue, 60);
+    assert.equal(summary.profit, 43);
+    assert.equal(summary.count, 2);
+    assert.equal(resteAVivre(state, TODAY).income, 2000);
+  });
+});
+
+describe("migration de l'ancienne application", () => {
+  const legacy = {
+    version: 1,
+    player: { name: "Kyllian", customTitle: null, wakeTime: "07:00", startedOn: "2026-12-01", updatedAt: NOW },
+    settings: { sound: true, yearlyBookGoal: 12, updatedAt: NOW },
+    quests: [{ id: "sport-pompes", title: "Pompes" }],
+    completions: [{ id: "x", questId: "sport-pompes", date: "2026-12-02" }],
+    salaries: [{ id: "2026-12", month: "2026-12", amount: 1800, updatedAt: NOW, deletedAt: null }],
+    fixedExpenses: [
+      { id: "f1", name: "Loyer", amount: 550, category: "Logement", fromMonth: "2026-12", untilMonth: null, updatedAt: NOW, deletedAt: null },
+      { id: "f2", name: "Spotify", amount: 11, category: "Abonnements", fromMonth: "2026-12", untilMonth: null, updatedAt: NOW, deletedAt: null },
+    ],
+    expenses: [
+      { id: "e1", date: "2026-12-03", amount: 12.5, category: "Business", note: "cartons", useful: "utile", updatedAt: NOW, deletedAt: null },
+    ],
+    savings: [
+      { id: "s1", date: "2026-12-04", amount: 100, note: "", goalId: "g1", updatedAt: NOW, deletedAt: null },
+      { id: "s2", date: "2026-12-05", amount: 30, note: "", updatedAt: NOW, deletedAt: null },
+    ],
+    savingsGoals: [{ id: "g1", name: "PS5", target: 500, createdOn: "2026-12-04", updatedAt: NOW, deletedAt: null }],
+    earnings: [
+      { id: "v1", source: "vinted", date: "2026-12-06", amount: 25, note: "Pull", updatedAt: NOW, deletedAt: null },
+      { id: "v0", source: "vinted", date: "2026-12-07", amount: 0, note: "", updatedAt: NOW, deletedAt: null },
+    ],
+    cryptoBuys: [
+      { id: "b1", asset: "ETH", date: "2026-12-08", amountEur: 50, quantity: 0.04, fee: 0.5, note: "", updatedAt: NOW, deletedAt: null },
+    ],
+    categoryBudgets: [{ id: "cb1", category: "Restaurants", amount: 80, updatedAt: NOW, deletedAt: null }],
+    books: [],
+    podcastLog: [],
+    achievements: [],
+  };
+
+  it("reprend toutes les données d'argent et abandonne le jeu", () => {
+    const state = normalizeState(legacy, TODAY);
+    assert.equal(state.version, 2);
+    assert.equal("quests" in state, false);
+    assert.equal(state.profile.startedOn, "2026-12-01");
+    assert.equal(state.salaries[0].amount, 1800);
+    assert.deepEqual(state.fixedExpenses.map((item) => [item.name, item.kind]), [["Loyer", "fixe"], ["Spotify", "abonnement"]]);
+    assert.equal(state.expenses[0].amount, 12.5);
+    assert.ok(state.categories.some((item) => item.name === "Business"));
+    assert.equal(state.categories.find((item) => item.name === "Restaurants")?.cap, 80);
+    const ps5 = state.projects.find((item) => item.id === "g1");
+    assert.equal(ps5?.name, "PS5");
+    assert.equal(ps5?.target, 500);
+    assert.equal(state.contributions.find((item) => item.id === "s1")?.projectId, "g1");
+    assert.equal(state.contributions.find((item) => item.id === "s2")?.projectId, PROJECT_IDS.epargne);
+    assert.ok(state.projects.some((item) => item.id === PROJECT_IDS.epargne));
+    assert.ok(state.projects.some((item) => item.id === PROJECT_IDS.vacances));
+    assert.deepEqual(state.vintedSales.map((item) => [item.id, item.price, item.item]), [["v1", 25, "Pull"]]);
+    assert.deepEqual(state.versements.map((item) => [item.account, item.amount]), [["crypto", 50]]);
+  });
+
+  it("est stable et fusionne entre deux appareils sans doublon", () => {
+    const first = normalizeState(legacy, TODAY);
+    const again = normalizeState(JSON.parse(JSON.stringify(first)), TODAY);
+    assert.deepEqual(again, first);
+    const otherDevice = normalizeState(legacy, TODAY);
+    const edited = {
+      ...otherDevice,
+      projects: otherDevice.projects.map((item) =>
+        item.id === PROJECT_IDS.vacances ? { ...item, target: 1200, updatedAt: LATER } : item,
+      ),
+    };
+    const merged = mergeStates(first, edited);
+    assert.equal(merged.projects.length, first.projects.length);
+    assert.equal(merged.projects.find((item) => item.id === PROJECT_IDS.vacances)?.target, 1200);
+    assert.equal(mergeStates(base(), base()).projects.length, 3);
+  });
+
+  it("démarre un état vide propre", () => {
+    const state = normalizeState(null, TODAY);
+    assert.equal(state.version, 2);
+    assert.equal(state.categories.length > 5, true);
+    assert.equal(state.projects.length, 3);
+  });
+});

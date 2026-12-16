@@ -13,56 +13,34 @@ export function stripBase(pathname: string): string {
   return stripped.replace(/\/$/, "") || "/";
 }
 
-export const ROUTES = [
-  { href: "/", label: "Quêtes", group: "Joueur" },
-  { href: "/principale", label: "Quête principale", group: "Joueur" },
-  { href: "/sport", label: "Sport", group: "Entraînement" },
-  { href: "/routine", label: "Routine", group: "Entraînement" },
-  { href: "/podcast", label: "Podcast", group: "Entraînement" },
-  { href: "/argent", label: "Argent", group: "Royaume" },
-  { href: "/rapport", label: "Rapport", group: "Royaume" },
-  { href: "/vinted", label: "Vinted", group: "Business" },
-  { href: "/crypto", label: "Crypto", group: "Business" },
-  { href: "/radar", label: "Radar", group: "Business" },
-  { href: "/reglages", label: "Réglages", group: "Système" },
-] as const;
+export type ViewId = "accueil" | "budget" | "projets" | "versements" | "vinted" | "reglages";
 
-export type ViewId =
-  | "quetes"
-  | "principale"
-  | "sport"
-  | "routine"
-  | "podcast"
-  | "argent"
-  | "rapport"
-  | "vinted"
-  | "crypto"
-  | "radar"
-  | "reglages"
-  | "inconnu";
+export const ROUTES: { href: string; label: string; view: ViewId }[] = [
+  { href: "/", label: "Accueil", view: "accueil" },
+  { href: "/budget", label: "Budget", view: "budget" },
+  { href: "/projets", label: "Projets", view: "projets" },
+  { href: "/versements", label: "Versements", view: "versements" },
+  { href: "/vinted", label: "Vinted", view: "vinted" },
+  { href: "/reglages", label: "Réglages", view: "reglages" },
+];
 
-const VIEW_BY_PATH: Record<string, ViewId> = {
-  "/": "quetes",
-  "/quetes": "quetes",
-  "/principale": "principale",
-  "/sport": "sport",
-  "/routine": "routine",
-  "/podcast": "podcast",
-  "/lecture": "podcast",
-  "/argent": "argent",
-  "/rapport": "rapport",
-  "/vinted": "vinted",
-  "/crypto": "crypto",
-  "/radar": "radar",
-  "/reglages": "reglages",
+/** Anciennes adresses de l'application : elles mènent à l'écran le plus proche. */
+const ALIASES: Record<string, ViewId> = {
+  "/quetes": "accueil",
+  "/argent": "budget",
+  "/rapport": "budget",
+  "/crypto": "versements",
 };
 
 export function viewFromPath(path: string): ViewId {
   const clean = path.split("?")[0].replace(/\/$/, "") || "/";
-  return VIEW_BY_PATH[clean] ?? "inconnu";
+  return ROUTES.find((route) => route.href === clean)?.view ?? ALIASES[clean] ?? "accueil";
+}
+
+export function hrefForView(view: ViewId): string {
+  return ROUTES.find((route) => route.view === view)?.href ?? "/";
 }
 
 export function titleForView(view: ViewId): string {
-  const found = ROUTES.find((route) => viewFromPath(route.href) === view);
-  return found?.label ?? "Système";
+  return ROUTES.find((route) => route.view === view)?.label ?? "Mes Finances";
 }

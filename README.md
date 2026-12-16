@@ -1,6 +1,6 @@
-# Système
+# Mes Finances
 
-Le Système personnel de Kyllian, dans l'esprit des écrans bleus de *Solo Leveling*. Quêtes quotidiennes, sport léger, routine du matin, lecture, argent et ventes Vinted. L'interface est en français. L'application s'installe comme une application Chrome, fonctionne hors ligne, et peut synchroniser le PC et le téléphone.
+Le tableau de bord financier personnel de Kyllian, en français, au style « verre dépoli » (dégradé bleu nuit → violet, cartes givrées). Il s'installe comme une application Chrome sur le PC et le Samsung, fonctionne hors ligne, et synchronise les deux appareils.
 
 Adresse publique, une fois GitHub Pages activé : [https://aronsonkyllian-ux.github.io/systeme-leveling/](https://aronsonkyllian-ux.github.io/systeme-leveling/).
 
@@ -29,33 +29,11 @@ npm test
 ```
 
 
-## Radar crypto
-
-L'onglet **Radar** affiche les deux feux papier d'Odin (ETH long terme et bot DCA), les raisons chiffrées, le plan en tranches, le marché du jour et l'historique. C'est un outil d'aide à la décision, **papier uniquement — pas un conseil financier**. Aucun ordre n'est passé depuis le site.
-
-Les données sont un JSON publié chaque matin dans `public/data/radar.json` (et un historique compact dans `public/data/radar-history.json`).
-
-### Publier un verdict
-
-Le script `scripts/publish-radar.sh` lit le fichier écrit par Odin, le vérifie, le copie dans un **clone séparé** (`/workspace/leveling-radar-publish`, jamais la copie de travail principale), met à jour l'historique (dédupliqué par `updated_at`, 180 entrées max), puis ne commite et ne pousse que ces deux fichiers. Un rejet de push déclenche une seule nouvelle tentative après `fetch` + `rebase`. Le script n'affiche jamais le jeton.
-
-```bash
-# Par défaut, lit /workspace/okx-scanner/data/radar_site.json
-scripts/publish-radar.sh
-
-# Ou un chemin explicite
-scripts/publish-radar.sh /chemin/vers/radar_site.json
-```
-
-Le fichier doit être un JSON d'objet avec au minimum `version`, `updated_at`, `A.light` et `B.light`. Les autres champs (`reasons`, `plan`, `bot`, `market`, `vetoes`, `sources`, `changed`…) sont facultatifs.
-
-Le workflow GitHub Pages se lance tout seul après le push. Sur le site, l'onglet Radar interroge ces JSON sans cache navigateur (`cache: 'no-store'`) ; le service worker les sert en réseau d'abord, avec repli hors ligne sur la dernière copie connue.
-
 ## 1. Le coffre Supabase
 
 Le projet est déjà créé en `eu-west-3`. La table `saves` et les règles d'accès sont en place. La clé utilisée par l'application est la clé **anon**, publique par conception. Ne mets jamais la clé `service_role` dans ce dépôt.
 
-Dans l'application : **Réglages → Synchronisation**. Crée le compte avec ton email et un mot de passe d'au moins 6 caractères. Si la confirmation d'email est encore activée, le Système te le dit : ouvre le message, clique le lien, puis reviens te connecter. Sur le téléphone, ouvre la même adresse publique et connecte-toi avec **le même email**.
+Dans l'application : **Réglages → Synchronisation**. Crée le compte avec ton email et un mot de passe d'au moins 6 caractères. Si la confirmation d'email est encore activée, l'application te le dit : ouvre le message, clique le lien, puis reviens te connecter. Sur le téléphone, ouvre la même adresse publique et connecte-toi avec **le même email**.
 
 Ce qui est saisi hors ligne part tout seul au retour du réseau, tant que la session est ouverte. Le point en haut à droite passe au cyan quand l'échange a réussi.
 
@@ -83,7 +61,7 @@ Les variables Supabase sont déjà dans le workflow et dans `.env.production`. R
 
 1. Ouvre [https://aronsonkyllian-ux.github.io/systeme-leveling/](https://aronsonkyllian-ux.github.io/systeme-leveling/) dans **Google Chrome**.
 2. Dans la barre d'adresse, à droite, clique l'icône d'installation (un écran avec une flèche).
-3. Si elle n'est pas là : menu ⋮ → **Installer Système**, ou **Ajouter** / **Cast, save, and share → Installer la page en tant qu'application**, selon la version de Chrome.
+3. Si elle n'est pas là : menu ⋮ → **Installer Mes Finances**, ou **Ajouter** / **Cast, save, and share → Installer la page en tant qu'application**, selon la version de Chrome.
 4. L'application s'ouvre dans sa propre fenêtre.
 
 L'installation n'apparaît qu'en `https` (l'adresse GitHub Pages), ou en local après `npm run build` puis `npm run preview`. Un simple `npm run dev` ne suffit pas.
@@ -94,25 +72,23 @@ L'installation n'apparaît qu'en `https` (l'adresse GitHub Pages), ou en local a
 2. Va sur [https://aronsonkyllian-ux.github.io/systeme-leveling/](https://aronsonkyllian-ux.github.io/systeme-leveling/).
 3. Menu ⋮ en haut à droite.
 4. **Installer l'application** ou **Ajouter à l'écran d'accueil**.
-5. Confirme. L'icône **Système** apparaît sur l'écran d'accueil et s'ouvre en plein écran.
+5. Confirme. L'icône **Finances** apparaît sur l'écran d'accueil et s'ouvre en plein écran.
 6. Ouvre **Réglages** et connecte-toi avec le même email que sur le PC.
 
 Si le menu ne propose pas l'installation : recharge la page une fois en ligne, vérifie que l'adresse commence par `https://aronsonkyllian-ux.github.io/systeme-leveling/`, et que Chrome est à jour.
 
 ## Hors ligne
 
-Après une première ouverture en ligne, l'interface reste disponible sans réseau. Les quêtes, dépenses et livres sont écrits tout de suite sur l'appareil. Au retour de la connexion, l'application renvoie le coffre si tu es connecté. Un bandeau « Hors ligne » s'affiche en haut.
+Après une première ouverture en ligne, l'interface reste disponible sans réseau. Les dépenses, versements et ventes sont écrits tout de suite sur l'appareil (IndexedDB). Au retour de la connexion, l'application renvoie les données si tu es connecté. Un bandeau « Hors ligne » s'affiche en haut.
 
-## Ce que fait le Système
+## Ce que fait l'application
 
-- Niveau, barre d'XP, rangs E → D → C → B → A → S, titre, série.
-- Quêtes quotidiennes qui se réinitialisent chaque jour. Celles marquées **obligatoires** comptent pour la série. Si la veille n'est pas close, une **zone de pénalité** rappelle de valider hier ou de repartir. Pas de perte d'XP.
-- Quêtes principales jusqu'au 31 décembre 2027 : jours de sport, routine, épargne, livres. Les objectifs se modifient.
-- Sport : pompes, squats, gainage, extensions lombaires sur chaise romaine, curls haltères 5 kg, shaker de protéines. Les répétitions montent avec **Progresser**.
-- Routine du matin : heure de lever, eau, 20 minutes sans téléphone, exercices, lecture.
-- Lecture : minutes du jour et livres (objectif annuel, 12 par défaut).
-- Argent : salaire, charges fixes, dépenses du jour (utile / inutile), épargne, reste à vivre, plafonds, historique.
-- Rapport de mois : totaux, inutiles, plafonds dépassés, petits achats répétés, taux d'épargne, conseils.
-- Vinted : annonces, remontées, messages, colis, gains du jour. Les gains comptent comme un revenu dans Argent.
+- **Accueil** : le grand chiffre **Reste à vivre** = paye − charges fixes et abonnements (même pas encore prélevés) − épargne prévue (Trade Republic, crypto, projets ; le montant réel s'il dépasse le prévu) − dépenses variables du mois. Jours restants avant la paye (jour réglable), épargne du mois, total mis de côté pour les projets, courbe sur 12 mois (revenus, dépenses, épargne).
+- **Bouton +** : ajoute une dépense en deux gestes (montant, puis catégorie). Note, date et « évitable » en option.
+- **Budget** : navigation par mois, paye du mois, charges fixes, abonnements (coût par mois et par an), dépenses par catégorie avec plafonds et barres, donut du mois, règle **50/30/20** (besoins / envies / épargne) comparée au réel, et bilan de fin de mois (dépenses évitables, petits achats répétés, plafonds dépassés, conseils). Les versements et projets comptent comme épargne, jamais comme évitables.
+- **Projets** : objectif choisi, date limite facultative, versements et retraits, barre de progression, et « il faut mettre X € par mois » quand une date est fixée. « Vacances de l'année », « Super projet vacances » et « Fonds d'urgence » (objectif conseillé : 3 mois de charges fixes) sont créés d'office.
+- **Versements** : sommes mises sur Trade Republic et en crypto, par mois et depuis le début. Aucun cours ni valeur de marché.
+- **Vinted** : ventes à part du budget (prix, achat, frais), chiffre d'affaires, bénéfice et nombre de ventes par mois.
+- **Réglages** : jour de paye, épargne prévue, catégories (groupe 50/30/20, icône, plafond), compte de synchronisation, export et import JSON, aide à l'installation.
 
-Tu peux ajouter, modifier et supprimer les quêtes. **Réglages → Restaurer les quêtes manquantes** remet les modèles effacés sans écraser celles que tu as réécrites. **Exporter JSON** fait une copie de secours.
+Les anciennes données de l'application précédente sont reprises automatiquement à la première ouverture : objectifs d'épargne → projets, achats ETH → versements crypto, gains Vinted → ventes, plafonds de catégories conservés.

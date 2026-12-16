@@ -1,0 +1,401 @@
+import { categoryId, defaultCategories, defaultProjects, defaultSettings, SEED_STAMP } from "@/lib/defaults";
+import { roundMoney } from "@/lib/format";
+import {
+  PROJECT_IDS,
+  STATE_VERSION,
+  type AppState,
+  type Bucket,
+  type Category,
+  type Contribution,
+  type Expense,
+  type FixedExpense,
+  type Project,
+  type ProjectKind,
+  type Salary,
+  type Settings,
+  type Useful,
+  type Versement,
+  type VersementAccount,
+  type VintedSale,
+} from "@/lib/types";
+
+type Row = Record<string, unknown>;
+
+function rec(value: unknown): Row {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Row) : {};
+}
+
+function rows(value: unknown): Row[] {
+  return Array.isArray(value) ? value.filter((item) => item && typeof item === "object").map(rec) : [];
+}
+
+function str(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function num(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value.replace(",", "."));
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function money(value: unknown): number {
+  const parsed = num(value);
+  return parsed == null ? 0 : roundMoney(parsed);
+}
+
+function optMoney(value: unknown): number | null {
+  const parsed = num(value);
+  return parsed == null ? null : roundMoney(parsed);
+}
+
+function stamp(value: unknown): string {
+  return str(value, SEED_STAMP) || SEED_STAMP;
+}
+
+function deleted(value: unknown): string | null {
+  return typeof value === "string" && value ? value : null;
+}
+
+function isDate(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function isMonth(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}$/.test(value);
+}
+
+function useful(value: unknown): Useful {
+  return value === "utile" || value === "inutile" ? value : "neutre";
+}
+
+function bucket(value: unknown): Bucket {
+  return value === "besoins" || value === "epargne" ? value : "envies";
+}
+
+function clampDay(value: unknown, fallback: number | null): number | null {
+  const parsed = num(value);
+  if (parsed == null) return fallback;
+  return Math.min(31, Math.max(1, Math.round(parsed)));
+}
+
+function readSalary(row: Row): Salary | null {
+  const month = isMonth(row.month) ? row.month : isMonth(row.id) ? row.id : null;
+  if (!month) return null;
+  return { id: month, month, amount: money(row.amount), updatedAt: stamp(row.updatedAt), deletedAt: deleted(row.deletedAt) };
+}
+
+function readFixed(row: Row, today: string): FixedExpense | null {
+  const id = str(row.id);
+  if (!id) return null;
+  const category = str(row.category, "Autre") || "Autre";
+  const kind = row.kind === "abonnement" || row.kind === "fixe" ? row.kind : category === "Abonnements" ? "abonnement" : "fixe";
+  return {
+    id,
+    name: str(row.name, "Charge") || "Charge",
+    amount: money(row.amount),
+    category,
+    kind,
+    debitDay: clampDay(row.debitDay, null),
+    fromMonth: isMonth(row.fromMonth) ? row.fromMonth : today.slice(0, 7),
+    untilMonth: isMonth(row.untilMonth) ? row.untilMonth : null,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readExpense(row: Row): Expense | null {
+  const id = str(row.id);
+  if (!id || !isDate(row.date)) return null;
+  return {
+    id,
+    date: row.date,
+    amount: money(row.amount),
+    category: str(row.category, "Autre") || "Autre",
+    note: str(row.note),
+    useful: useful(row.useful),
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readCategory(row: Row, index: number): Category | null {
+  const name = str(row.name).trim();
+  if (!name) return null;
+  return {
+    id: str(row.id) || categoryId(name),
+    name,
+    icon: str(row.icon, "autre") || "autre",
+    bucket: bucket(row.bucket),
+    cap: optMoney(row.cap),
+    sort: num(row.sort) ?? (index + 1) * 10,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readProject(row: Row, today: string, index: number): Project | null {
+  const id = str(row.id);
+  if (!id) return null;
+  const kind: ProjectKind = row.kind === "vacances" || row.kind === "urgence" ? row.kind : "autre";
+  const target = optMoney(row.target);
+  return {
+    id,
+    name: str(row.name, "Projet") || "Projet",
+    kind,
+    target: target != null && target > 0 ? target : null,
+    deadline: isDate(row.deadline) ? row.deadline : null,
+    createdOn: isDate(row.createdOn) ? row.createdOn : today,
+    sort: num(row.sort) ?? 100 + index,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readContribution(row: Row, fallbackProject: string): Contribution | null {
+  const id = str(row.id);
+  if (!id || !isDate(row.date)) return null;
+  return {
+    id,
+    projectId: str(row.projectId) || str(row.goalId) || fallbackProject,
+    date: row.date,
+    amount: money(row.amount),
+    note: str(row.note),
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readVersement(row: Row): Versement | null {
+  const id = str(row.id);
+  if (!id || !isDate(row.date)) return null;
+  const account: VersementAccount = row.account === "trade-republic" ? "trade-republic" : "crypto";
+  return {
+    id,
+    date: row.date,
+    account,
+    amount: money(row.amount),
+    note: str(row.note),
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readSale(row: Row): VintedSale | null {
+  const id = str(row.id);
+  if (!id || !isDate(row.date)) return null;
+  return {
+    id,
+    date: row.date,
+    item: str(row.item),
+    price: money(row.price),
+    cost: optMoney(row.cost),
+    fees: optMoney(row.fees),
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readSettings(value: unknown): Settings {
+  const row = rec(value);
+  const base = defaultSettings();
+  const planned = rec(row.planned);
+  return {
+    payDay: clampDay(row.payDay, base.payDay) ?? base.payDay,
+    planned: {
+      tradeRepublic: Math.max(0, money(planned.tradeRepublic)),
+      crypto: Math.max(0, money(planned.crypto)),
+      projects: Math.max(0, money(planned.projects)),
+    },
+    updatedAt: str(row.updatedAt) || base.updatedAt,
+  };
+}
+
+function compact<T>(list: (T | null)[]): T[] {
+  return list.filter((item): item is T => item != null);
+}
+
+/** Ajoute ce qui manque : catégories et projets par défaut, catégories utilisées par les données. */
+function complete(state: AppState, today: string): AppState {
+  const categories = [...state.categories];
+  const known = new Set(categories.map((item) => item.id));
+  const names = new Set(categories.map((item) => item.name.toLowerCase()));
+  for (const item of defaultCategories()) {
+    if (!known.has(item.id) && !names.has(item.name.toLowerCase())) {
+      categories.push(item);
+      known.add(item.id);
+      names.add(item.name.toLowerCase());
+    }
+  }
+  const used = [...state.expenses.map((item) => item.category), ...state.fixedExpenses.map((item) => item.category)];
+  for (const name of used) {
+    if (!name || names.has(name.toLowerCase())) continue;
+    categories.push({
+      id: categoryId(name),
+      name,
+      icon: "autre",
+      bucket: "envies",
+      cap: null,
+      sort: 500 + categories.length,
+      updatedAt: SEED_STAMP,
+      deletedAt: null,
+    });
+    names.add(name.toLowerCase());
+  }
+  const projects = [...state.projects];
+  const projectIds = new Set(projects.map((item) => item.id));
+  for (const item of defaultProjects(today)) if (!projectIds.has(item.id)) projects.push(item);
+  return { ...state, categories, projects };
+}
+
+export function createInitialState(today: string, now: string): AppState {
+  return complete(
+    {
+      version: STATE_VERSION,
+      profile: { name: "Kyllian", startedOn: today, updatedAt: now },
+      settings: defaultSettings(),
+      categories: defaultCategories(),
+      salaries: [],
+      fixedExpenses: [],
+      expenses: [],
+      projects: defaultProjects(today),
+      contributions: [],
+      versements: [],
+      vintedSales: [],
+    },
+    today,
+  );
+}
+
+function readCurrent(row: Row, today: string): AppState {
+  const profile = rec(row.profile);
+  const state: AppState = {
+    version: STATE_VERSION,
+    profile: {
+      name: str(profile.name, "Kyllian") || "Kyllian",
+      startedOn: isDate(profile.startedOn) ? profile.startedOn : today,
+      updatedAt: stamp(profile.updatedAt),
+    },
+    settings: readSettings(row.settings),
+    categories: compact(rows(row.categories).map(readCategory)),
+    salaries: compact(rows(row.salaries).map(readSalary)),
+    fixedExpenses: compact(rows(row.fixedExpenses).map((item) => readFixed(item, today))),
+    expenses: compact(rows(row.expenses).map(readExpense)),
+    projects: compact(rows(row.projects).map((item, index) => readProject(item, today, index))),
+    contributions: compact(rows(row.contributions).map((item) => readContribution(item, PROJECT_IDS.epargne))),
+    versements: compact(rows(row.versements).map(readVersement)),
+    vintedSales: compact(rows(row.vintedSales).map(readSale)),
+  };
+  return complete(state, today);
+}
+
+/** Convertit l'ancienne application (version 1, quêtes et XP) en tableau de bord. */
+export function migrateLegacy(row: Row, today: string): AppState {
+  const player = rec(row.player);
+  const startedOn = isDate(player.startedOn) ? player.startedOn : today;
+  const base = createInitialState(today, stamp(player.updatedAt));
+
+  const categories = base.categories.map((item) => ({ ...item }));
+  for (const budget of rows(row.categoryBudgets)) {
+    if (deleted(budget.deletedAt)) continue;
+    const name = str(budget.category);
+    const amount = optMoney(budget.amount);
+    if (!name || amount == null) continue;
+    let target = categories.find((item) => item.name.toLowerCase() === name.toLowerCase());
+    if (!target) {
+      target = { id: categoryId(name), name, icon: "autre", bucket: "envies", cap: null, sort: 500 + categories.length, updatedAt: SEED_STAMP, deletedAt: null };
+      categories.push(target);
+    }
+    target.cap = amount > 0 ? amount : null;
+    target.updatedAt = stamp(budget.updatedAt);
+  }
+
+  const goals = rows(row.savingsGoals);
+  const projects: Project[] = [...base.projects];
+  goals.forEach((goal, index) => {
+    const project = readProject({ ...goal, kind: "autre", deadline: null, sort: 100 + index }, today, index);
+    if (project) projects.push(project);
+  });
+  const goalIds = new Set(goals.map((goal) => str(goal.id)));
+
+  const contributions: Contribution[] = [];
+  let needsFree = false;
+  for (const saving of rows(row.savings)) {
+    const goalId = str(saving.goalId);
+    const projectId = goalId && goalIds.has(goalId) ? goalId : PROJECT_IDS.epargne;
+    const contribution = readContribution({ ...saving, projectId }, PROJECT_IDS.epargne);
+    if (!contribution) continue;
+    if (projectId === PROJECT_IDS.epargne && !contribution.deletedAt) needsFree = true;
+    contributions.push(contribution);
+  }
+  if (needsFree) {
+    projects.push({
+      id: PROJECT_IDS.epargne,
+      name: "Épargne libre",
+      kind: "autre",
+      target: null,
+      deadline: null,
+      createdOn: startedOn,
+      sort: 90,
+      updatedAt: SEED_STAMP,
+      deletedAt: null,
+    });
+  }
+
+  const versements: Versement[] = compact(
+    rows(row.cryptoBuys).map((buy) =>
+      readVersement({
+        id: buy.id,
+        date: buy.date,
+        account: "crypto",
+        amount: buy.amountEur,
+        note: str(buy.note) || "Achat ETH",
+        updatedAt: buy.updatedAt,
+        deletedAt: buy.deletedAt,
+      }),
+    ),
+  );
+
+  const vintedSales: VintedSale[] = compact(
+    rows(row.earnings)
+      .filter((earning) => (num(earning.amount) ?? 0) > 0)
+      .map((earning) =>
+        readSale({
+          id: earning.id,
+          date: earning.date,
+          item: str(earning.note),
+          price: earning.amount,
+          cost: null,
+          fees: null,
+          updatedAt: earning.updatedAt,
+          deletedAt: earning.deletedAt,
+        }),
+      ),
+  );
+
+  return complete(
+    {
+      ...base,
+      profile: { name: str(player.name, "Kyllian") || "Kyllian", startedOn, updatedAt: stamp(player.updatedAt) },
+      categories,
+      salaries: compact(rows(row.salaries).map(readSalary)),
+      fixedExpenses: compact(rows(row.fixedExpenses).map((item) => readFixed(item, today))),
+      expenses: compact(rows(row.expenses).map(readExpense)),
+      projects,
+      contributions,
+      versements,
+      vintedSales,
+    },
+    today,
+  );
+}
+
+export function normalizeState(input: unknown, today: string): AppState {
+  const row = rec(input);
+  if (Object.keys(row).length === 0) return createInitialState(today, SEED_STAMP);
+  if (num(row.version) === STATE_VERSION) return readCurrent(row, today);
+  return migrateLegacy(row, today);
+}

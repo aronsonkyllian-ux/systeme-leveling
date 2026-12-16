@@ -1,5 +1,5 @@
 import { mergeStates, sameState } from "@/lib/merge";
-import { normalizeState } from "@/lib/game";
+import { normalizeState } from "@/lib/migrate";
 import { getSupabase } from "@/lib/supabase";
 import { todayISO } from "@/lib/dates";
 import type { AppState } from "@/lib/types";

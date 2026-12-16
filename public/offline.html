@@ -3,29 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hors ligne — Système</title>
+    <title>Hors ligne — Mes Finances</title>
     <style>
       body {
         margin: 0;
         min-height: 100vh;
         display: grid;
         place-items: center;
-        background: #04070f;
-        color: #e9f7ff;
+        background: linear-gradient(160deg, #0b1026, #2a1155);
+        color: #f5f7ff;
         font-family: "Segoe UI", sans-serif;
         padding: 24px;
       }
       section {
         max-width: 420px;
-        border: 1px solid rgba(138, 232, 255, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 24px;
         padding: 24px;
-        box-shadow: 0 0 24px rgba(40, 170, 255, 0.2);
-        background: linear-gradient(180deg, rgba(10, 36, 68, 0.9), rgba(4, 14, 32, 0.95));
+        box-shadow: 0 10px 40px rgba(4, 6, 24, 0.4);
+        background: rgba(255, 255, 255, 0.09);
       }
       p.kicker {
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #8ae8ff;
+        color: #a5f3fc;
         font-size: 12px;
       }
       a {
@@ -34,7 +35,8 @@
         min-height: 44px;
         line-height: 44px;
         text-align: center;
-        background: #8ae8ff;
+        background: linear-gradient(135deg, #67e8f9, #a78bfa);
+        border-radius: 999px;
         color: #04101c;
         text-decoration: none;
         font-weight: 650;
@@ -43,8 +45,8 @@
   </head>
   <body>
     <section>
-      <p class="kicker">[ système hors ligne ]</p>
-      <h1>La liaison est coupée.</h1>
+      <p class="kicker">Hors ligne</p>
+      <h1>Pas de réseau pour le moment.</h1>
       <p>Tes données restent sur cet appareil. Recharge la fenêtre quand le réseau revient.</p>
       <a href="/systeme-leveling/">Réessayer</a>
     </section>

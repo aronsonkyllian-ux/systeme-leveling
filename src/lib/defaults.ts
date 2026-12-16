@@ -1,449 +1,64 @@
-import { MAIN_DEADLINE, ID, type AppState, type Quest } from "@/lib/types";
+import type { Bucket, Category, Project, Settings } from "@/lib/types";
+import { PROJECT_IDS } from "@/lib/types";
 
-function quest(
-  partial: Pick<Quest, "id" | "module" | "kind" | "track" | "title" | "xp" | "sort"> &
-    Partial<Quest>,
-  startedOn: string,
-  stamp: string,
-): Quest {
-  return {
-    description: "",
-    stat: null,
-    statGain: 0,
-    target: null,
-    unit: null,
-    increment: 1,
-    required: false,
-    progressive: false,
-    metric: null,
-    goalTarget: null,
-    deadline: null,
-    archived: false,
-    createdOn: startedOn,
-    createdAt: stamp,
-    updatedAt: stamp,
+/** Horodatage fixe des éléments créés par défaut : deux appareils produisent le même état. */
+export const SEED_STAMP = "2026-12-16T00:00:00.000Z";
+
+export const DEFAULT_CATEGORIES: { name: string; icon: string; bucket: Bucket }[] = [
+  { name: "Alimentation", icon: "courses", bucket: "besoins" },
+  { name: "Logement", icon: "maison", bucket: "besoins" },
+  { name: "Transport", icon: "voiture", bucket: "besoins" },
+  { name: "Santé", icon: "sante", bucket: "besoins" },
+  { name: "Restaurants", icon: "resto", bucket: "envies" },
+  { name: "Sorties", icon: "sortie", bucket: "envies" },
+  { name: "Shopping", icon: "shopping", bucket: "envies" },
+  { name: "Abonnements", icon: "abonnement", bucket: "envies" },
+  { name: "Loisirs", icon: "loisirs", bucket: "envies" },
+  { name: "Cadeaux", icon: "cadeau", bucket: "envies" },
+  { name: "Autre", icon: "autre", bucket: "envies" },
+];
+
+export function slug(value: string): string {
+  return (
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "categorie"
+  );
+}
+
+export function categoryId(name: string): string {
+  return `cat-${slug(name)}`;
+}
+
+export function defaultCategories(): Category[] {
+  return DEFAULT_CATEGORIES.map((item, index) => ({
+    id: categoryId(item.name),
+    name: item.name,
+    icon: item.icon,
+    bucket: item.bucket,
+    cap: null,
+    sort: (index + 1) * 10,
+    updatedAt: SEED_STAMP,
     deletedAt: null,
-    ...partial,
-  };
+  }));
 }
 
-/** Les 4 blocs de la séance du jour : pompes, abdos, jambes, étirements. */
-export function buildSessionQuests(startedOn: string, stamp: string): Quest[] {
+export function defaultProjects(today: string): Project[] {
+  const base = { target: null, deadline: null, createdOn: today, updatedAt: SEED_STAMP, deletedAt: null };
   return [
-    quest(
-      {
-        id: ID.pompes,
-        module: "sport",
-        kind: "daily",
-        track: "reps",
-        title: "Pompes",
-        description: "Total de la journée, à faire d'un coup ou en plusieurs fois. Sur les genoux si c'est trop dur.",
-        xp: 16,
-        stat: "force",
-        statGain: 1,
-        target: 10,
-        unit: "répétitions",
-        increment: 2,
-        required: true,
-        progressive: true,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.abdos,
-        module: "sport",
-        kind: "daily",
-        track: "reps",
-        title: "Abdos",
-        description: "Crunchs au sol ou relevés de buste sur la chaise romaine. Total de la journée.",
-        xp: 16,
-        stat: "endurance",
-        statGain: 1,
-        target: 15,
-        unit: "répétitions",
-        increment: 3,
-        required: true,
-        progressive: true,
-        sort: 20,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.jambes,
-        module: "sport",
-        kind: "daily",
-        track: "reps",
-        title: "Jambes",
-        description: "Squats, un haltère de 5 kg dans chaque main quand c'est devenu facile. Total de la journée.",
-        xp: 16,
-        stat: "force",
-        statGain: 1,
-        target: 15,
-        unit: "répétitions",
-        increment: 3,
-        required: true,
-        progressive: true,
-        sort: 30,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.etirements,
-        module: "sport",
-        kind: "daily",
-        track: "reps",
-        title: "Étirements",
-        description: "Dos, jambes, épaules. Cinq minutes calmes pour finir la séance.",
-        xp: 12,
-        stat: "endurance",
-        statGain: 1,
-        target: 5,
-        unit: "minutes",
-        increment: 1,
-        required: true,
-        progressive: true,
-        sort: 40,
-      },
-      startedOn,
-      stamp,
-    ),
+    { ...base, id: PROJECT_IDS.vacances, name: "Vacances de l'année", kind: "vacances", sort: 10 },
+    { ...base, id: PROJECT_IDS.superVacances, name: "Super projet vacances", kind: "vacances", sort: 20 },
+    { ...base, id: PROJECT_IDS.urgence, name: "Fonds d'urgence", kind: "urgence", sort: 30 },
   ];
 }
 
-/** Quête quotidienne Podcast (remplace la lecture) et sa quête principale. */
-export function buildPodcastQuests(startedOn: string, stamp: string): Quest[] {
-  return [
-    quest(
-      {
-        id: ID.podcast,
-        module: "podcast",
-        kind: "daily",
-        track: "check",
-        title: "Écouter un épisode",
-        description: "Un épisode suffit pour la journée. Le Système te propose le suivant dès que tu valides.",
-        xp: 20,
-        stat: "intelligence",
-        statGain: 1,
-        required: true,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.podcastMain,
-        module: "principale",
-        kind: "main",
-        track: "check",
-        title: "L'esprit affûté",
-        description: "Écoute 150 épisodes de podcast d'ici le 31 décembre 2027. Chaque épisode que tu valides compte.",
-        xp: 220,
-        stat: "intelligence",
-        statGain: 4,
-        metric: "podcasts",
-        goalTarget: 150,
-        deadline: MAIN_DEADLINE,
-        sort: 30,
-      },
-      startedOn,
-      stamp,
-    ),
-  ];
-}
-
-export function buildDefaultQuests(startedOn: string, stamp: string): Quest[] {
-  return [
-    ...buildSessionQuests(startedOn, stamp),
-    quest(
-      {
-        id: ID.shaker,
-        module: "sport",
-        kind: "daily",
-        track: "check",
-        title: "Shaker de protéines",
-        description: "Prépare et bois ton shaker.",
-        xp: 12,
-        stat: "endurance",
-        statGain: 1,
-        required: true,
-        sort: 60,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.lever,
-        module: "routine",
-        kind: "daily",
-        track: "check",
-        title: "Se lever à l'heure",
-        description: "L'heure se règle dans la routine et dans les réglages.",
-        xp: 12,
-        stat: "discipline",
-        statGain: 1,
-        required: true,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.eau,
-        module: "routine",
-        kind: "daily",
-        track: "check",
-        title: "Grand verre d'eau",
-        description: "Avant le café, avant le téléphone.",
-        xp: 12,
-        stat: "endurance",
-        statGain: 1,
-        required: true,
-        sort: 20,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.telephone,
-        module: "routine",
-        kind: "daily",
-        track: "check",
-        title: "20 min sans téléphone",
-        description: "Les vingt premières minutes appartiennent à ta matinée, pas à l'écran.",
-        xp: 14,
-        stat: "discipline",
-        statGain: 1,
-        required: true,
-        sort: 30,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.exos,
-        module: "routine",
-        kind: "daily",
-        track: "check",
-        title: "Exercices du matin",
-        description: "Un petit mouvement au réveil. La séance du jour se valide dans Sport.",
-        xp: 12,
-        stat: "force",
-        statGain: 1,
-        required: true,
-        sort: 40,
-      },
-      startedOn,
-      stamp,
-    ),
-    ...buildPodcastQuests(startedOn, stamp).filter((item) => item.kind === "daily"),
-    quest(
-      {
-        id: ID.depenses,
-        module: "argent",
-        kind: "daily",
-        track: "check",
-        title: "Noter ses dépenses",
-        description: "Même un jour à zéro euro. Le suivi est la quête.",
-        xp: 10,
-        stat: "discipline",
-        statGain: 1,
-        required: false,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.publier,
-        module: "vinted",
-        kind: "daily",
-        track: "check",
-        title: "Publier une annonce",
-        description: "Une annonce claire, des photos nettes, un prix assumé.",
-        xp: 16,
-        stat: "richesse",
-        statGain: 1,
-        required: false,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.remonter,
-        module: "vinted",
-        kind: "daily",
-        track: "check",
-        title: "Remonter ses annonces",
-        description: "Remonte les annonces qui dorment pour qu'elles reviennent en tête.",
-        xp: 14,
-        stat: "richesse",
-        statGain: 1,
-        required: false,
-        sort: 20,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.messages,
-        module: "vinted",
-        kind: "daily",
-        track: "check",
-        title: "Répondre aux messages",
-        description: "Une réponse rapide conclut plus de ventes.",
-        xp: 14,
-        stat: "richesse",
-        statGain: 1,
-        required: false,
-        sort: 30,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.colis,
-        module: "vinted",
-        kind: "daily",
-        track: "check",
-        title: "Expédier les colis",
-        description: "Emballe et dépose ce qui est vendu. Coche s'il n'y a rien à envoyer.",
-        xp: 16,
-        stat: "richesse",
-        statGain: 1,
-        required: false,
-        sort: 40,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.gains,
-        module: "vinted",
-        kind: "daily",
-        track: "check",
-        title: "Saisir les gains du jour",
-        description: "Même 0 €. Les ventes Vinted restent à part du budget du mois.",
-        xp: 12,
-        stat: "richesse",
-        statGain: 1,
-        required: false,
-        sort: 50,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.corps,
-        module: "principale",
-        kind: "main",
-        track: "check",
-        title: "Le corps du monarque",
-        description:
-          "Valide la séance de sport 300 jours d'ici le 31 décembre 2027. Une journée compte quand toutes les quêtes Sport obligatoires sont faites.",
-        xp: 220,
-        stat: "force",
-        statGain: 4,
-        metric: "sport-days",
-        goalTarget: 300,
-        deadline: MAIN_DEADLINE,
-        sort: 10,
-      },
-      startedOn,
-      stamp,
-    ),
-    quest(
-      {
-        id: ID.fortune,
-        module: "principale",
-        kind: "main",
-        track: "check",
-        title: "La fortune de l'ombre",
-        description:
-          "Mets 3 000 € de côté d'ici le 31 décembre 2027. Seule l'épargne saisie dans Argent fait avancer cette quête.",
-        xp: 220,
-        stat: "richesse",
-        statGain: 5,
-        metric: "savings-eur",
-        goalTarget: 3000,
-        deadline: MAIN_DEADLINE,
-        sort: 20,
-      },
-      startedOn,
-      stamp,
-    ),
-    ...buildPodcastQuests(startedOn, stamp).filter((item) => item.kind === "main"),
-    quest(
-      {
-        id: ID.discipline,
-        module: "principale",
-        kind: "main",
-        track: "check",
-        title: "La discipline du chasseur",
-        description:
-          "Accomplis la routine du matin 250 jours d'ici le 31 décembre 2027. Une journée compte quand toutes les cases obligatoires de la routine sont cochées.",
-        xp: 220,
-        stat: "discipline",
-        statGain: 4,
-        metric: "routine-days",
-        goalTarget: 250,
-        deadline: MAIN_DEADLINE,
-        sort: 40,
-      },
-      startedOn,
-      stamp,
-    ),
-  ];
-}
-
-export function createInitialState(today: string, stamp = `${today}T12:00:00.000Z`): AppState {
+export function defaultSettings(): Settings {
   return {
-    version: 1,
-    player: {
-      name: "Kyllian",
-      customTitle: null,
-      wakeTime: "07:00",
-      startedOn: today,
-      updatedAt: stamp,
-    },
-    settings: {
-      sound: true,
-      yearlyBookGoal: 12,
-      dailyPopupSeenOn: null,
-      penaltySeenOn: null,
-      monthReportSeenFor: null,
-      updatedAt: stamp,
-    },
-    quests: buildDefaultQuests(today, stamp),
-    completions: [],
-    fixedExpenses: [],
-    expenses: [],
-    salaries: [],
-    savings: [],
-    savingsGoals: [],
-    earnings: [],
-    cryptoBuys: [],
-    books: [],
-    podcastLog: [],
-    categoryBudgets: [],
-    achievements: [],
+    payDay: 1,
+    planned: { tradeRepublic: 0, crypto: 0, projects: 0 },
+    updatedAt: SEED_STAMP,
   };
 }
