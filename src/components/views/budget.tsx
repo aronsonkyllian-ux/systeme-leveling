@@ -41,7 +41,7 @@ export function BudgetView() {
       <SalaryCard key={month} month={month} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Paye" value={euro(totals.income)} tone="in" />
+        <Stat label={totals.extraIncome > 0 ? "Rentrées" : "Paye"} value={euro(totals.income)} sub={totals.extraIncome > 0 ? `paye ${euro(totals.salary ?? 0, 0)} + autres ${euro(totals.extraIncome, 0)}` : undefined} tone="in" />
         <Stat label="Charges et abonnements" value={euro(totals.fixedTotal)} tone="out" />
         <Stat label="Dépenses variables" value={euro(totals.variable)} tone="out" />
         <Stat label="Mis de côté" value={euro(totals.saved)} sub="versements et projets" tone="save" />

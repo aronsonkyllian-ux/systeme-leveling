@@ -64,6 +64,24 @@ export interface FixedExpense extends Tracked {
   untilMonth: string | null;
 }
 
+/** Rentrée d'argent qui revient chaque mois, en plus de la paye (ex. participation de sa femme). */
+export interface RecurringIncome extends Tracked {
+  name: string;
+  amount: number;
+  /** Jour du mois où l'argent arrive, facultatif. */
+  day: number | null;
+  fromMonth: string;
+  untilMonth: string | null;
+}
+
+/** Solde réel du compte en banque relevé à une date. */
+export interface AccountBalance {
+  amount: number;
+  /** Date du relevé, AAAA-MM-JJ. */
+  date: string;
+  updatedAt: string;
+}
+
 export interface Expense extends Tracked {
   date: string;
   amount: number;
@@ -108,6 +126,8 @@ export interface VintedSale extends Tracked {
 export interface Meta {
   /** Horodatage de l'import unique des charges fixes de décembre 2026. */
   seedFixed2026_12?: string;
+  /** Horodatage de l'import unique de la participation de sa femme et du solde du 2026-12-17. */
+  seedIncomeBalance2026_12?: string;
 }
 
 export interface AppState {
@@ -117,6 +137,10 @@ export interface AppState {
   settings: Settings;
   categories: Category[];
   salaries: Salary[];
+  /** Absent dans les sauvegardes d'avant le 2026-12-17. */
+  recurringIncomes?: RecurringIncome[];
+  /** Absent tant qu'aucun solde n'a été saisi. */
+  balance?: AccountBalance | null;
   fixedExpenses: FixedExpense[];
   expenses: Expense[];
   projects: Project[];

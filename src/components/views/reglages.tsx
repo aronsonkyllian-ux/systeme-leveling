@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Download, Pencil, Trash2, Upload } from "lucide-react";
 import { useFinance } from "@/components/finance-provider";
+import { BalanceCard, IncomesCard } from "@/components/account-cards";
 import { CATEGORY_ICONS, CategoryIcon, Field, Glass, Segmented, colorAt, euro, parseEuro } from "@/components/kit";
 import { nowStamp } from "@/lib/dates";
 import { categoryId } from "@/lib/defaults";
@@ -20,6 +21,8 @@ export function ReglagesView() {
     <>
       <h1 className="text-xl font-semibold">Réglages</h1>
       <MonthSettings />
+      <IncomesCard />
+      <BalanceCard />
       <CategoriesCard />
       <SyncCard />
       <DataCard />

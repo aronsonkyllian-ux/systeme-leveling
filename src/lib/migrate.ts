@@ -3,6 +3,7 @@ import { roundMoney } from "@/lib/format";
 import {
   PROJECT_IDS,
   STATE_VERSION,
+  type AccountBalance,
   type AppState,
   type Bucket,
   type Category,
@@ -11,6 +12,7 @@ import {
   type FixedExpense,
   type Meta,
   type Project,
+  type RecurringIncome,
   type ProjectKind,
   type Salary,
   type Settings,
@@ -274,7 +276,42 @@ export function createInitialState(today: string, now: string): AppState {
 function readMeta(value: unknown): Meta | undefined {
   const row = rec(value);
   const seed = str(row.seedFixed2026_12);
-  return seed ? { seedFixed2026_12: seed } : undefined;
+  const income = str(row.seedIncomeBalance2026_12);
+  const meta: Meta = {};
+  if (seed) meta.seedFixed2026_12 = seed;
+  if (income) meta.seedIncomeBalance2026_12 = income;
+  return Object.keys(meta).length ? meta : undefined;
+}
+
+function readIncome(row: Row, today: string): RecurringIncome | null {
+  const id = str(row.id);
+  if (!id) return null;
+  return {
+    id,
+    name: str(row.name, "Rentrée") || "Rentrée",
+    amount: Math.max(0, money(row.amount)),
+    day: clampDay(row.day, null),
+    fromMonth: isMonth(row.fromMonth) ? row.fromMonth : today.slice(0, 7),
+    untilMonth: isMonth(row.untilMonth) ? row.untilMonth : null,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readBalance(value: unknown): AccountBalance | null {
+  if (!value || typeof value !== "object") return null;
+  const row = rec(value);
+  const amount = num(row.amount);
+  if (amount == null || !isDate(row.date)) return null;
+  return { amount: roundMoney(amount), date: row.date, updatedAt: stamp(row.updatedAt) };
+}
+
+function extraMoney(row: Row, today: string): Partial<AppState> {
+  const extra: Partial<AppState> = {};
+  if (Array.isArray(row.recurringIncomes)) extra.recurringIncomes = compact(rows(row.recurringIncomes).map((item) => readIncome(item, today)));
+  const balance = readBalance(row.balance);
+  if (balance) extra.balance = balance;
+  return extra;
 }
 
 function readCurrent(row: Row, today: string): AppState {
@@ -296,6 +333,7 @@ function readCurrent(row: Row, today: string): AppState {
     contributions: compact(rows(row.contributions).map((item) => readContribution(item, PROJECT_IDS.epargne))),
     versements: compact(rows(row.versements).map(readVersement)),
     vintedSales: compact(rows(row.vintedSales).map(readSale)),
+    ...extraMoney(row, today),
   };
   return complete(state, today);
 }

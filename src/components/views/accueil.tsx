@@ -5,6 +5,7 @@ import { useFinance } from "@/components/finance-provider";
 import { useGo } from "@/components/go-context";
 import { Bar, CategoryIcon, Empty, Glass, Stat, colorAt, euro } from "@/components/kit";
 import { YearChart } from "@/components/charts";
+import { BalanceCard } from "@/components/account-cards";
 import { formatShortDate, monthOf } from "@/lib/dates";
 import { activeCategories, allProjects, alive, categoryFor, monthTotals, resteAVivre, totalSetAside, yearSeries } from "@/lib/finance";
 
@@ -38,8 +39,11 @@ export function AccueilView() {
         ) : null}
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
           <div>
-            <dt className="text-white/55">Paye</dt>
+            <dt className="text-white/55">{totals.extraIncome > 0 ? "Rentrées" : "Paye"}</dt>
             <dd className="font-medium text-emerald-300 tabular-nums">{euro(reste.income)}</dd>
+            {totals.extraIncome > 0 ? (
+              <dd className="text-xs text-white/50">paye {euro(totals.salary ?? 0, 0)} + autres {euro(totals.extraIncome, 0)}</dd>
+            ) : null}
           </div>
           <div>
             <dt className="text-white/55">Charges fixes</dt>
@@ -56,6 +60,8 @@ export function AccueilView() {
           </div>
         </dl>
       </section>
+
+      <BalanceCard />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Épargne du mois" value={euro(totals.saved)} sub="versements et projets" tone="save" />

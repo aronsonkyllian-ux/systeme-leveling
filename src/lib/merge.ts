@@ -1,4 +1,4 @@
-import { STATE_VERSION, type AppState, type Meta, type Profile, type Settings } from "@/lib/types";
+import { STATE_VERSION, type AccountBalance, type AppState, type Meta, type Profile, type Settings } from "@/lib/types";
 
 function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]): T[] {
   const map = new Map<string, T>();
@@ -30,9 +30,17 @@ function stable(value: unknown): string {
 /** Garde le marqueur le plus ancien : dès qu'un appareil a fait la migration, tous la considèrent faite. */
 function mergeMeta(a: Meta | undefined, b: Meta | undefined): Meta | undefined {
   const seeds = [a?.seedFixed2026_12, b?.seedFixed2026_12].filter((v): v is string => Boolean(v)).sort();
+  const income = [a?.seedIncomeBalance2026_12, b?.seedIncomeBalance2026_12].filter((v): v is string => Boolean(v)).sort();
   const meta: Meta = { ...(b ?? {}), ...(a ?? {}) };
   if (seeds.length) meta.seedFixed2026_12 = seeds[0];
+  if (income.length) meta.seedIncomeBalance2026_12 = income[0];
   return Object.keys(meta).length ? meta : undefined;
+}
+
+function mergeBalance(a: AccountBalance | null | undefined, b: AccountBalance | null | undefined): AccountBalance | null | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return a.updatedAt >= b.updatedAt ? a : b;
 }
 
 export function sameState(a: AppState, b: AppState): boolean {
@@ -47,6 +55,10 @@ export function mergeStates(local: AppState, remote: AppState): AppState {
     settings: mergeSettings(local.settings, remote.settings),
     categories: mergeById(local.categories, remote.categories),
     salaries: mergeById(local.salaries, remote.salaries),
+    ...(local.recurringIncomes || remote.recurringIncomes
+      ? { recurringIncomes: mergeById(local.recurringIncomes ?? [], remote.recurringIncomes ?? []) }
+      : {}),
+    ...(local.balance || remote.balance ? { balance: mergeBalance(local.balance, remote.balance) ?? null } : {}),
     fixedExpenses: mergeById(local.fixedExpenses, remote.fixedExpenses),
     expenses: mergeById(local.expenses, remote.expenses),
     projects: mergeById(local.projects, remote.projects),

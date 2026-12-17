@@ -54,9 +54,115 @@ export function salaryFor(state: AppState, month: string): number | null {
   return row ? row.amount : null;
 }
 
+export function incomeApplies(income: { deletedAt: string | null; fromMonth: string; untilMonth: string | null }, month: string): boolean {
+  if (income.deletedAt) return false;
+  if (income.fromMonth > month) return false;
+  if (income.untilMonth && income.untilMonth < month) return false;
+  return true;
+}
+
+export function activeIncomes(state: AppState, month: string) {
+  return alive(state.recurringIncomes ?? []).filter((item) => incomeApplies(item, month));
+}
+
+export function recurringIncomeFor(state: AppState, month: string): number {
+  return sum(activeIncomes(state, month).map((item) => item.amount));
+}
+
+function clampMonthDay(month: string, day: number): string {
+  return `${month}-${String(Math.min(day, daysInMonth(month))).padStart(2, "0")}`;
+}
+
+function monthsBetween(from: string, to: string): string[] {
+  const list: string[] = [];
+  for (let month = from; month <= to && list.length < 240; month = shiftMonth(month, 1)) list.push(month);
+  return list;
+}
+
+export interface BalanceForecast {
+  balance: number;
+  date: string;
+  /** Fin du mois en cours (ou du mois du solde s'il est plus tard). */
+  endDate: string;
+  salaryIn: number;
+  salaryMissing: boolean;
+  extraIn: number;
+  fixedOut: number;
+  /** Charges sans jour de prélèvement : comptées comme déjà passées à la date du solde. */
+  fixedNoDay: number;
+  variableOut: number;
+  savingsOut: number;
+  projected: number;
+}
+
+/**
+ * Solde prévu en fin de mois = solde relevé
+ *   + paye si son jour tombe après la date du solde (et au plus tard en fin de mois)
+ *   + rentrées récurrentes dont le jour tombe après la date du solde (sans jour : le dernier jour du mois)
+ *   − charges fixes dont le jour de prélèvement tombe après la date du solde (sans jour : supposées déjà prélevées)
+ *   − dépenses, versements et mises de côté datés après la date du solde.
+ */
+export function balanceForecast(state: AppState, today: string): BalanceForecast | null {
+  const balance = state.balance;
+  if (!balance) return null;
+  const currentMonth = monthOf(today);
+  const endMonth = monthOf(balance.date) > currentMonth ? monthOf(balance.date) : currentMonth;
+  const endDate = `${endMonth}-${String(daysInMonth(endMonth)).padStart(2, "0")}`;
+  const after = (date: string) => date > balance.date && date <= endDate;
+  let salaryIn = 0;
+  let salaryMissing = false;
+  let extraIn = 0;
+  let fixedOut = 0;
+  let fixedNoDay = 0;
+  for (const month of monthsBetween(monthOf(balance.date), endMonth)) {
+    const payDate = clampMonthDay(month, state.settings.payDay);
+    if (after(payDate)) {
+      const salary = salaryFor(state, month);
+      if (salary == null) salaryMissing = true;
+      else salaryIn += salary;
+    }
+    for (const income of activeIncomes(state, month)) {
+      const arrival = clampMonthDay(month, income.day ?? 31);
+      if (after(arrival)) extraIn += income.amount;
+    }
+    for (const item of alive(state.fixedExpenses).filter((entry) => fixedApplies(entry, month))) {
+      if (item.debitDay == null) {
+        if (month === endMonth) fixedNoDay += item.amount;
+        continue;
+      }
+      if (after(clampMonthDay(month, item.debitDay))) fixedOut += item.amount;
+    }
+  }
+  const inRange = (date: string) => after(date);
+  const variableOut = sum(alive(state.expenses).filter((item) => inRange(item.date)).map((item) => item.amount));
+  const savingsOut = roundMoney(
+    sum(alive(state.versements).filter((item) => inRange(item.date)).map((item) => item.amount)) +
+      sum(alive(state.contributions).filter((item) => inRange(item.date)).map((item) => item.amount)),
+  );
+  salaryIn = roundMoney(salaryIn);
+  extraIn = roundMoney(extraIn);
+  fixedOut = roundMoney(fixedOut);
+  return {
+    balance: balance.amount,
+    date: balance.date,
+    endDate,
+    salaryIn,
+    salaryMissing,
+    extraIn,
+    fixedOut,
+    fixedNoDay: roundMoney(fixedNoDay),
+    variableOut,
+    savingsOut,
+    projected: roundMoney(balance.amount + salaryIn + extraIn - fixedOut - variableOut - savingsOut),
+  };
+}
+
 export interface MonthTotals {
   month: string;
   salary: number | null;
+  /** Rentrées récurrentes du mois (hors paye). */
+  extraIncome: number;
+  /** Paye + rentrées récurrentes. */
   income: number;
   fixed: number;
   subscriptions: number;
@@ -89,10 +195,12 @@ export function monthTotals(state: AppState, month: string): MonthTotals {
   );
   const fixedTotal = roundMoney(fixed + subscriptions);
   const versements = roundMoney(tradeRepublic + crypto);
+  const extraIncome = recurringIncomeFor(state, month);
   return {
     month,
     salary,
-    income: roundMoney(salary ?? 0),
+    extraIncome,
+    income: roundMoney((salary ?? 0) + extraIncome),
     fixed,
     subscriptions,
     fixedTotal,
