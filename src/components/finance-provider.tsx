@@ -7,6 +7,7 @@ import { createInitialState, normalizeState } from "@/lib/migrate";
 import { BASE_PATH } from "@/lib/routes";
 import { loadState, saveState } from "@/lib/storage";
 import { frenchAuthError, getSupabase, supabaseConfigured } from "@/lib/supabase";
+import { applyFixedSeed } from "@/lib/seed-fixed";
 import { pullOverwrite, pushOverwrite, syncState } from "@/lib/sync";
 import type { AppState } from "@/lib/types";
 
@@ -140,7 +141,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       const day = todayISO();
       const stored = await loadState().catch(() => null);
       if (cancelled) return;
-      const loaded = stored ? normalizeState(stored, day) : createInitialState(day, nowStamp());
+      const normalized = stored ? normalizeState(stored, day) : createInitialState(day, nowStamp());
+      const loaded = applyFixedSeed(normalized, day, nowStamp());
       stateRef.current = loaded;
       setState(loaded);
       setToday(day);

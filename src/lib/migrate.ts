@@ -9,6 +9,7 @@ import {
   type Contribution,
   type Expense,
   type FixedExpense,
+  type Meta,
   type Project,
   type ProjectKind,
   type Salary,
@@ -270,10 +271,17 @@ export function createInitialState(today: string, now: string): AppState {
   );
 }
 
+function readMeta(value: unknown): Meta | undefined {
+  const row = rec(value);
+  const seed = str(row.seedFixed2026_12);
+  return seed ? { seedFixed2026_12: seed } : undefined;
+}
+
 function readCurrent(row: Row, today: string): AppState {
   const profile = rec(row.profile);
   const state: AppState = {
     version: STATE_VERSION,
+    ...(readMeta(row.meta) ? { meta: readMeta(row.meta) } : {}),
     profile: {
       name: str(profile.name, "Kyllian") || "Kyllian",
       startedOn: isDate(profile.startedOn) ? profile.startedOn : today,

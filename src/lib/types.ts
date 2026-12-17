@@ -104,8 +104,15 @@ export interface VintedSale extends Tracked {
   fees: number | null;
 }
 
+/** Marqueurs internes (migrations ponctuelles), fusionnés entre appareils. */
+export interface Meta {
+  /** Horodatage de l'import unique des charges fixes de décembre 2026. */
+  seedFixed2026_12?: string;
+}
+
 export interface AppState {
   version: typeof STATE_VERSION;
+  meta?: Meta;
   profile: Profile;
   settings: Settings;
   categories: Category[];

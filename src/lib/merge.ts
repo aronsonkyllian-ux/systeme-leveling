@@ -1,4 +1,4 @@
-import { STATE_VERSION, type AppState, type Profile, type Settings } from "@/lib/types";
+import { STATE_VERSION, type AppState, type Meta, type Profile, type Settings } from "@/lib/types";
 
 function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]): T[] {
   const map = new Map<string, T>();
@@ -27,6 +27,14 @@ function stable(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 
+/** Garde le marqueur le plus ancien : dès qu'un appareil a fait la migration, tous la considèrent faite. */
+function mergeMeta(a: Meta | undefined, b: Meta | undefined): Meta | undefined {
+  const seeds = [a?.seedFixed2026_12, b?.seedFixed2026_12].filter((v): v is string => Boolean(v)).sort();
+  const meta: Meta = { ...(b ?? {}), ...(a ?? {}) };
+  if (seeds.length) meta.seedFixed2026_12 = seeds[0];
+  return Object.keys(meta).length ? meta : undefined;
+}
+
 export function sameState(a: AppState, b: AppState): boolean {
   return stable(a) === stable(b);
 }
@@ -34,6 +42,7 @@ export function sameState(a: AppState, b: AppState): boolean {
 export function mergeStates(local: AppState, remote: AppState): AppState {
   return {
     version: STATE_VERSION,
+    ...(mergeMeta(local.meta, remote.meta) ? { meta: mergeMeta(local.meta, remote.meta) } : {}),
     profile: mergeProfile(local.profile, remote.profile),
     settings: mergeSettings(local.settings, remote.settings),
     categories: mergeById(local.categories, remote.categories),
