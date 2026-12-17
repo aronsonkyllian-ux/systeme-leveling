@@ -50,11 +50,13 @@ export function fixedApplies(expense: FixedExpense, month: string): boolean {
 }
 
 export function salaryFor(state: AppState, month: string): number | null {
+  const from = state.settings.salaryFromMonth;
+  // Avant le début du salaire habituel (décembre 2026 : le salaire arrive le 3 janvier), une paye saisie ne compte pas.
+  if (from && month < from) return null;
   const row = state.salaries.find((item) => item.month === month);
   // Une paye saisie (ou retirée) pour le mois prime sur le salaire habituel.
   if (row) return row.deletedAt ? null : row.amount;
   const usual = state.settings.monthlySalary;
-  const from = state.settings.salaryFromMonth;
   if (usual != null && usual > 0 && from && month >= from) return usual;
   return null;
 }
@@ -111,12 +113,25 @@ export function currentBalance(state: AppState, today: string): CurrentBalance |
   const entered = (item: { date: string; updatedAt: string }) => {
     if (item.date > today) return false;
     if (item.date > balance.date) return true;
-    return item.date === balance.date && item.updatedAt > balance.updatedAt;
+    if (item.date !== balance.date) return false;
+    const fix = state.meta?.balanceMovesFrom2026_12;
+    const cutoff = fix && fix > balance.updatedAt ? fix : balance.updatedAt;
+    return item.updatedAt > cutoff;
+  };
+  // Versements et mises de côté datés du jour du solde : seulement ceux saisis après la correction du 17 décembre
+  // (ou après une mise à jour manuelle du solde), pour ne pas retirer deux fois ce qui était déjà dans le relevé.
+  const enteredMove = (item: { date: string; updatedAt: string }) => {
+    if (item.date > today) return false;
+    if (item.date > balance.date) return true;
+    if (item.date !== balance.date) return false;
+    const fix = state.meta?.balanceMovesFrom2026_12;
+    const cutoff = fix && fix > balance.updatedAt ? fix : balance.updatedAt;
+    return item.updatedAt > cutoff;
   };
   const out = roundMoney(
     sum(alive(state.expenses).filter(entered).map((item) => item.amount)) +
-      sum(alive(state.versements).filter(entered).map((item) => item.amount)) +
-      sum(alive(state.contributions).filter(entered).map((item) => item.amount)),
+      sum(alive(state.versements).filter(enteredMove).map((item) => item.amount)) +
+      sum(alive(state.contributions).filter(enteredMove).map((item) => item.amount)),
   );
   const arrived = (date: string) => date > balance.date && date <= today;
   let income = 0;
@@ -640,4 +655,94 @@ export function greenGoal(state: AppState, today: string): GreenGoal | null {
     spendable: roundMoney(total),
     limit: roundMoney(-(targetIncome - targetFixed)),
   };
+}
+
+export interface BalanceEvent {
+  label: string;
+  amount: number;
+}
+
+export interface BalancePoint {
+  date: string;
+  value: number;
+  events: BalanceEvent[];
+}
+
+export interface BalanceTimeline {
+  points: BalancePoint[];
+  targetPay: string;
+  targetMonth: string;
+}
+
+function addDaysISO(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Solde jour par jour, du jour du solde relevé jusqu'au jour de paye cible de l'objectif.
+ * Passé et aujourd'hui : solde réel estimé. Ensuite : projection avec les rentrées et charges prévues.
+ */
+export function balanceTimeline(state: AppState, today: string): BalanceTimeline | null {
+  const balance = state.balance;
+  const goal = greenGoal(state, today);
+  if (!balance || !goal) return null;
+  const end = goal.targetPay;
+  const points: BalancePoint[] = [];
+  const enteredExpense = (item: { date: string; updatedAt: string }) => {
+    if (item.date > balance.date) return true;
+    return item.date === balance.date && item.updatedAt > balance.updatedAt;
+  };
+  const enteredMove = (item: { date: string; updatedAt: string }) => {
+    if (item.date > balance.date) return true;
+    if (item.date !== balance.date) return false;
+    const fix = state.meta?.balanceMovesFrom2026_12;
+    const cutoff = fix && fix > balance.updatedAt ? fix : balance.updatedAt;
+    return item.updatedAt > cutoff;
+  };
+  for (let date = balance.date, guard = 0; date <= end && guard < 400; date = addDaysISO(date, 1), guard += 1) {
+    const events: BalanceEvent[] = [];
+    let value: number;
+    if (date <= today) {
+      value = currentBalance(state, date)?.current ?? balance.amount;
+      const spent = roundMoney(
+        alive(state.expenses).filter((item) => item.date === date && enteredExpense(item)).reduce((a, item) => a + item.amount, 0) +
+          alive(state.versements).filter((item) => item.date === date && enteredMove(item)).reduce((a, item) => a + item.amount, 0) +
+          alive(state.contributions).filter((item) => item.date === date && enteredMove(item)).reduce((a, item) => a + item.amount, 0),
+      );
+      if (spent !== 0 && date !== balance.date) events.push({ label: "Dépenses", amount: -spent });
+      else if (spent !== 0) events.push({ label: "Dépenses", amount: -spent });
+    } else {
+      value = currentBalance(state, date)?.current ?? balance.amount;
+    }
+    if (date > balance.date) {
+      const month = monthOf(date);
+      if (date === clampMonthDay(month, state.settings.payDay)) {
+        const salary = salaryFor(state, month);
+        if (salary) events.push({ label: "Paye", amount: salary });
+      }
+      for (const income of activeIncomes(state, month)) {
+        if (date === clampMonthDay(month, income.day ?? 1)) events.push({ label: income.name.replace("Participation de ma femme", "Femme"), amount: income.amount });
+      }
+      if (month > FIXED_ALREADY_IN_BALANCE_UNTIL) {
+        const charges = alive(state.fixedExpenses).filter((item) => fixedApplies(item, month) && date === clampMonthDay(month, item.debitDay ?? 1));
+        const papa = charges.filter((item) => item.id.includes("papa"));
+        const rest = roundMoney(charges.filter((item) => !item.id.includes("papa")).reduce((a, item) => a + item.amount, 0));
+        if (rest > 0) events.push({ label: "Charges", amount: -rest });
+        for (const item of papa) events.push({ label: "Papa", amount: -item.amount });
+      }
+    }
+    points.push({ date, value, events });
+  }
+  return { points, targetPay: end, targetMonth: goal.targetMonth };
+}
+
+/** Montant de l'objectif au départ : ce qu'on pouvait dépenser avant les dépenses déjà faites depuis le relevé. */
+export function goalSpentSinceBalance(state: AppState, today: string): number {
+  const balance = state.balance;
+  if (!balance) return 0;
+  const live = currentBalance(state, today);
+  if (!live) return 0;
+  return roundMoney(balance.amount - live.current > 0 ? balance.amount - live.current : 0);
 }

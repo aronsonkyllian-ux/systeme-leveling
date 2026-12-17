@@ -135,6 +135,8 @@ export interface Meta {
   seedWifeIncome2027_01?: string;
   /** Horodatage de l'import unique du salaire (3 400 € le 3) et du remboursement papa. */
   seedSalary2027_01?: string;
+  /** Correction unique du 2026-12-17 : horodatage à partir duquel les mouvements datés du jour du solde comptent. */
+  balanceMovesFrom2026_12?: string;
 }
 
 export interface AppState {

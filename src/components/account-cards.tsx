@@ -114,7 +114,7 @@ export function IncomesCard() {
       title="Autres rentrées d'argent"
       action={<button type="button" className="add-btn" onClick={() => setEditing("new")}>+ Ajouter</button>}
     >
-      <p className="mb-2 text-sm text-white/65">En plus de ta paye, comptées chaque mois dans le reste à vivre : {euro(total)}.</p>
+      <p className="mb-2 text-sm text-white/65">Comptées chaque mois en plus de ta paye. Ce mois-ci : {euro(total)}.</p>
       {editing ? <IncomeForm initial={editing === "new" ? null : editing} onDone={() => setEditing(null)} /> : null}
       {list.length === 0 && !editing ? <Empty>Aucune autre rentrée.</Empty> : null}
       <ul className="grid gap-1">

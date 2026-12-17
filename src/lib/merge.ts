@@ -38,6 +38,8 @@ function mergeMeta(a: Meta | undefined, b: Meta | undefined): Meta | undefined {
   if (wife.length) meta.seedWifeIncome2027_01 = wife[0];
   const salary = [a?.seedSalary2027_01, b?.seedSalary2027_01].filter((v): v is string => Boolean(v)).sort();
   if (salary.length) meta.seedSalary2027_01 = salary[0];
+  const moves = [a?.balanceMovesFrom2026_12, b?.balanceMovesFrom2026_12].filter((v): v is string => Boolean(v)).sort();
+  if (moves.length) meta.balanceMovesFrom2026_12 = moves[0];
   return Object.keys(meta).length ? meta : undefined;
 }
 

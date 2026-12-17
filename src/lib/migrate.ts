@@ -287,6 +287,8 @@ function readMeta(value: unknown): Meta | undefined {
   if (wife) meta.seedWifeIncome2027_01 = wife;
   const salary = str(row.seedSalary2027_01);
   if (salary) meta.seedSalary2027_01 = salary;
+  const moves = str(row.balanceMovesFrom2026_12);
+  if (moves) meta.balanceMovesFrom2026_12 = moves;
   return Object.keys(meta).length ? meta : undefined;
 }
 

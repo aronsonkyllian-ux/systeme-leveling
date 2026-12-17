@@ -15,6 +15,7 @@ import {
   categorySpend,
   fixedApplies,
   monthTotals,
+  salaryFor,
   softDeleteById,
   upsertById,
 } from "@/lib/finance";
@@ -83,6 +84,10 @@ export function BudgetView() {
   );
 }
 
+function totalsSalary(app: { state: Parameters<typeof salaryFor>[0] }, month: string): number | null {
+  return salaryFor(app.state, month);
+}
+
 function SalaryCard({ month }: { month: string }) {
   const app = useFinance();
   const current = app.state.salaries.find((item) => item.month === month && !item.deletedAt);
@@ -103,8 +108,24 @@ function SalaryCard({ month }: { month: string }) {
     );
   }
 
+  const from = app.state.settings.salaryFromMonth;
+  const usual = app.state.settings.monthlySalary;
+  if (from && month < from) {
+    return (
+      <Glass kicker="Paye" title={`Salaire de ${formatMonth(month)}`}>
+        <p className="text-sm leading-6 text-white/70">
+          Ton salaire de {formatMonth(month).toLowerCase()} arrive le {app.state.settings.payDay} du mois suivant : il compte dans le mois suivant.
+        </p>
+      </Glass>
+    );
+  }
+  const usingUsual = !current && totalsSalary(app, month) != null;
+
   return (
     <Glass kicker="Paye" title={`Ta paye de ${formatMonth(month)}`}>
+      {usingUsual ? (
+        <p className="mb-2 text-sm text-white/70">Salaire habituel : {euro(usual ?? 0, 0)}, versé vers le {app.state.settings.payDay}. Saisis un montant seulement si ce mois est différent.</p>
+      ) : null}
       <form
         key={month}
         className="flex flex-wrap items-end gap-2"
@@ -154,7 +175,7 @@ function SplitCard({ month }: { month: string }) {
   const income = monthTotals(app.state, month).income;
   return (
     <Glass kicker="Règle 50/30/20" title="Besoins, envies, épargne">
-      {income <= 0 ? <Empty>Saisis ta paye pour comparer avec la règle 50/30/20.</Empty> : null}
+      {income <= 0 ? <Empty>Pas de rentrée ce mois-ci : la comparaison 50/30/20 commence avec le salaire de janvier.</Empty> : null}
       <div className="grid gap-4">
         {lines.map((line) => {
           const over = line.bucket === "epargne" ? false : line.actual > line.target && line.target > 0;

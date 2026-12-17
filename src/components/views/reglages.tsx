@@ -67,7 +67,7 @@ function MonthSettings() {
           <Field label="Jour de la paye" hint="Sert au compte à rebours avant la prochaine paye.">
             <input className="glass-input" inputMode="numeric" value={payDay} onChange={(event) => setPayDay(event.target.value)} />
           </Field>
-          <Field label="Trade Republic par mois (€)" hint="Réservé dans le reste à vivre.">
+          <Field label="Trade Republic par mois (€)" hint="Montant que tu prévois de verser chaque mois.">
             <input className="glass-input" inputMode="decimal" value={tr} onChange={(event) => setTr(event.target.value)} placeholder="0" />
           </Field>
           <Field label="Crypto par mois (€)">
