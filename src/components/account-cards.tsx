@@ -5,7 +5,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useFinance } from "@/components/finance-provider";
 import { Empty, Field, Glass, euro } from "@/components/kit";
 import { formatShortDate, monthOf, nowStamp, uid } from "@/lib/dates";
-import { activeIncomes, alive, balanceForecast, softDeleteById, upsertById } from "@/lib/finance";
+import { activeIncomes, alive, currentBalance, softDeleteById, upsertById } from "@/lib/finance";
 import type { RecurringIncome } from "@/lib/types";
 
 /** Montant signé : le solde peut être négatif. */
@@ -25,7 +25,7 @@ function parsePositive(input: string): number | null {
 export function BalanceCard() {
   const app = useFinance();
   const balance = app.state.balance ?? null;
-  const forecast = balanceForecast(app.state, app.today);
+  const live = currentBalance(app.state, app.today);
   const [editing, setEditing] = useState(false);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(app.today);
@@ -64,52 +64,15 @@ export function BalanceCard() {
         ) : null
       }
     >
-      {balance && forecast ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="glass-soft p-3">
-            <p className="text-xs text-white/55">Solde au {formatShortDate(balance.date)}</p>
-            <p className={`mt-1 text-2xl font-semibold tabular-nums ${balance.amount < 0 ? "text-rose-300" : "text-white"}`}>{euro(balance.amount)}</p>
-          </div>
-          <div className="glass-soft p-3">
-            <p className="text-xs text-white/55">Prévision au {formatShortDate(forecast.endDate)}</p>
-            <p className={`mt-1 text-2xl font-semibold tabular-nums ${forecast.projected < 0 ? "text-rose-300" : "text-emerald-300"}`}>{euro(forecast.projected)}</p>
-          </div>
+      {balance && live ? (
+        <div className="glass-soft p-4">
+          <p className="text-xs text-white/55">Solde actuel</p>
+          <p className={`mt-1 text-3xl font-semibold tabular-nums ${live.current < 0 ? "text-rose-300" : "text-white"}`}>{euro(live.current)}</p>
+          <p className="mt-1 text-xs text-white/50">au {formatShortDate(balance.date)} · mis à jour avec tes dépenses</p>
         </div>
       ) : (
-        <Empty>Indique le solde actuel de ton compte pour voir la prévision de fin de mois.</Empty>
+        <Empty>Indique le solde actuel de ton compte.</Empty>
       )}
-
-      {forecast ? (
-        <dl className="mt-3 grid gap-1 text-sm">
-          {forecast.salaryIn > 0 ? (
-            <div className="flex justify-between gap-2"><dt className="text-white/65">+ Paye à venir</dt><dd className="tabular-nums text-emerald-300">{euro(forecast.salaryIn)}</dd></div>
-          ) : null}
-          {forecast.extraIn > 0 ? (
-            <div className="flex justify-between gap-2"><dt className="text-white/65">+ Autres rentrées à venir</dt><dd className="tabular-nums text-emerald-300">{euro(forecast.extraIn)}</dd></div>
-          ) : null}
-          {forecast.fixedOut > 0 ? (
-            <div className="flex justify-between gap-2"><dt className="text-white/65">− Charges fixes à prélever</dt><dd className="tabular-nums text-rose-300">{euro(forecast.fixedOut)}</dd></div>
-          ) : null}
-          {forecast.variableOut > 0 ? (
-            <div className="flex justify-between gap-2"><dt className="text-white/65">− Dépenses après le {formatShortDate(forecast.date)}</dt><dd className="tabular-nums text-rose-300">{euro(forecast.variableOut)}</dd></div>
-          ) : null}
-          {forecast.savingsOut > 0 ? (
-            <div className="flex justify-between gap-2"><dt className="text-white/65">− Versements et projets après le {formatShortDate(forecast.date)}</dt><dd className="tabular-nums text-cyan-300">{euro(forecast.savingsOut)}</dd></div>
-          ) : null}
-        </dl>
-      ) : null}
-
-      {forecast?.salaryMissing ? (
-        <p className="mt-2 text-xs text-amber-200">Ta paye arrive avant la fin du mois mais son montant n&apos;est pas saisi : la prévision ne la compte pas.</p>
-      ) : null}
-      {forecast && forecast.fixedNoDay > 0 ? (
-        <p className="mt-2 text-xs text-white/50">
-          {euro(forecast.fixedNoDay)} de charges fixes n&apos;ont pas de jour de prélèvement : elles sont supposées déjà passées dans ton solde. Ajoute leur jour dans Budget pour les compter si elles passent plus tard.
-        </p>
-      ) : null}
-      {forecast ? (
-        <p className="mt-2 text-xs text-white/50">Mets ton solde à jour quand tu veux : la prévision repart toujours du dernier solde saisi.</p>
-      ) : null}
 
       {editing ? (
         <form

@@ -21,7 +21,7 @@ export function applyIncomeBalanceSeed(state: AppState, now: string): AppState {
       name: "Participation de ma femme",
       amount: 700,
       day: null,
-      fromMonth: "2026-12",
+      fromMonth: "2027-01",
       untilMonth: null,
       updatedAt: now,
       deletedAt: null,

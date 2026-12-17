@@ -34,6 +34,8 @@ function mergeMeta(a: Meta | undefined, b: Meta | undefined): Meta | undefined {
   const meta: Meta = { ...(b ?? {}), ...(a ?? {}) };
   if (seeds.length) meta.seedFixed2026_12 = seeds[0];
   if (income.length) meta.seedIncomeBalance2026_12 = income[0];
+  const wife = [a?.seedWifeIncome2027_01, b?.seedWifeIncome2027_01].filter((v): v is string => Boolean(v)).sort();
+  if (wife.length) meta.seedWifeIncome2027_01 = wife[0];
   return Object.keys(meta).length ? meta : undefined;
 }
 

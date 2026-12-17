@@ -79,81 +79,57 @@ function monthsBetween(from: string, to: string): string[] {
   return list;
 }
 
-export interface BalanceForecast {
+export interface CurrentBalance {
+  /** Solde relevé. */
   balance: number;
   date: string;
-  /** Fin du mois en cours (ou du mois du solde s'il est plus tard). */
-  endDate: string;
-  salaryIn: number;
-  salaryMissing: boolean;
-  extraIn: number;
-  fixedOut: number;
-  /** Charges sans jour de prélèvement : comptées comme déjà passées à la date du solde. */
-  fixedNoDay: number;
-  variableOut: number;
-  savingsOut: number;
-  projected: number;
+  /** Solde actuel estimé aujourd'hui. */
+  current: number;
 }
 
+/** Dernier mois dont les charges fixes sont déjà comprises dans le solde de départ (17 déc. 2026). */
+const FIXED_ALREADY_IN_BALANCE_UNTIL = "2026-12";
+
 /**
- * Solde prévu en fin de mois = solde relevé
- *   + paye si son jour tombe après la date du solde (et au plus tard en fin de mois)
- *   + rentrées récurrentes dont le jour tombe après la date du solde (sans jour : le dernier jour du mois)
- *   − charges fixes dont le jour de prélèvement tombe après la date du solde (sans jour : supposées déjà prélevées)
- *   − dépenses, versements et mises de côté datés après la date du solde.
+ * Solde actuel = solde relevé
+ *   − dépenses, versements (Trade Republic, crypto) et mises de côté dans les projets,
+ *     datés du jour du solde (seulement s'ils ont été saisis après le relevé) jusqu'à aujourd'hui,
+ *     ou après le jour du solde ;
+ *   + paye les jours de paye après la date du solde ;
+ *   + rentrées récurrentes à leur jour d'arrivée (le 1er sans jour), après la date du solde ;
+ *   − charges fixes à partir de janvier 2027, à leur jour de prélèvement (le 1er sans jour).
+ * Rien de daté après aujourd'hui n'est compté.
  */
-export function balanceForecast(state: AppState, today: string): BalanceForecast | null {
+export function currentBalance(state: AppState, today: string): CurrentBalance | null {
   const balance = state.balance;
   if (!balance) return null;
-  const currentMonth = monthOf(today);
-  const endMonth = monthOf(balance.date) > currentMonth ? monthOf(balance.date) : currentMonth;
-  const endDate = `${endMonth}-${String(daysInMonth(endMonth)).padStart(2, "0")}`;
-  const after = (date: string) => date > balance.date && date <= endDate;
-  let salaryIn = 0;
-  let salaryMissing = false;
-  let extraIn = 0;
-  let fixedOut = 0;
-  let fixedNoDay = 0;
-  for (const month of monthsBetween(monthOf(balance.date), endMonth)) {
-    const payDate = clampMonthDay(month, state.settings.payDay);
-    if (after(payDate)) {
-      const salary = salaryFor(state, month);
-      if (salary == null) salaryMissing = true;
-      else salaryIn += salary;
+  const entered = (item: { date: string; updatedAt: string }) => {
+    if (item.date > today) return false;
+    if (item.date > balance.date) return true;
+    return item.date === balance.date && item.updatedAt > balance.updatedAt;
+  };
+  const out = roundMoney(
+    sum(alive(state.expenses).filter(entered).map((item) => item.amount)) +
+      sum(alive(state.versements).filter(entered).map((item) => item.amount)) +
+      sum(alive(state.contributions).filter(entered).map((item) => item.amount)),
+  );
+  const arrived = (date: string) => date > balance.date && date <= today;
+  let income = 0;
+  let fixed = 0;
+  for (const month of monthsBetween(monthOf(balance.date), monthOf(today))) {
+    if (arrived(clampMonthDay(month, state.settings.payDay))) income += salaryFor(state, month) ?? 0;
+    for (const item of activeIncomes(state, month)) {
+      if (arrived(clampMonthDay(month, item.day ?? 1))) income += item.amount;
     }
-    for (const income of activeIncomes(state, month)) {
-      const arrival = clampMonthDay(month, income.day ?? 31);
-      if (after(arrival)) extraIn += income.amount;
-    }
+    if (month <= FIXED_ALREADY_IN_BALANCE_UNTIL) continue;
     for (const item of alive(state.fixedExpenses).filter((entry) => fixedApplies(entry, month))) {
-      if (item.debitDay == null) {
-        if (month === endMonth) fixedNoDay += item.amount;
-        continue;
-      }
-      if (after(clampMonthDay(month, item.debitDay))) fixedOut += item.amount;
+      if (arrived(clampMonthDay(month, item.debitDay ?? 1))) fixed += item.amount;
     }
   }
-  const inRange = (date: string) => after(date);
-  const variableOut = sum(alive(state.expenses).filter((item) => inRange(item.date)).map((item) => item.amount));
-  const savingsOut = roundMoney(
-    sum(alive(state.versements).filter((item) => inRange(item.date)).map((item) => item.amount)) +
-      sum(alive(state.contributions).filter((item) => inRange(item.date)).map((item) => item.amount)),
-  );
-  salaryIn = roundMoney(salaryIn);
-  extraIn = roundMoney(extraIn);
-  fixedOut = roundMoney(fixedOut);
   return {
     balance: balance.amount,
     date: balance.date,
-    endDate,
-    salaryIn,
-    salaryMissing,
-    extraIn,
-    fixedOut,
-    fixedNoDay: roundMoney(fixedNoDay),
-    variableOut,
-    savingsOut,
-    projected: roundMoney(balance.amount + salaryIn + extraIn - fixedOut - variableOut - savingsOut),
+    current: roundMoney(balance.amount - out + income - fixed),
   };
 }
 

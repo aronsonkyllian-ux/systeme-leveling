@@ -128,6 +128,8 @@ export interface Meta {
   seedFixed2026_12?: string;
   /** Horodatage de l'import unique de la participation de sa femme et du solde du 2026-12-17. */
   seedIncomeBalance2026_12?: string;
+  /** Horodatage du décalage unique de la participation de sa femme à janvier 2027. */
+  seedWifeIncome2027_01?: string;
 }
 
 export interface AppState {

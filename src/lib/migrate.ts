@@ -280,6 +280,8 @@ function readMeta(value: unknown): Meta | undefined {
   const meta: Meta = {};
   if (seed) meta.seedFixed2026_12 = seed;
   if (income) meta.seedIncomeBalance2026_12 = income;
+  const wife = str(row.seedWifeIncome2027_01);
+  if (wife) meta.seedWifeIncome2027_01 = wife;
   return Object.keys(meta).length ? meta : undefined;
 }
 
