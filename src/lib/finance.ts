@@ -50,8 +50,13 @@ export function fixedApplies(expense: FixedExpense, month: string): boolean {
 }
 
 export function salaryFor(state: AppState, month: string): number | null {
-  const row = state.salaries.find((item) => item.month === month && !item.deletedAt);
-  return row ? row.amount : null;
+  const row = state.salaries.find((item) => item.month === month);
+  // Une paye saisie (ou retirée) pour le mois prime sur le salaire habituel.
+  if (row) return row.deletedAt ? null : row.amount;
+  const usual = state.settings.monthlySalary;
+  const from = state.settings.salaryFromMonth;
+  if (usual != null && usual > 0 && from && month >= from) return usual;
+  return null;
 }
 
 export function incomeApplies(income: { deletedAt: string | null; fromMonth: string; untilMonth: string | null }, month: string): boolean {
@@ -578,4 +583,61 @@ export function buildReport(state: AppState, month: string): MonthReport {
     tips.push({ title: "Rien de noté", detail: "Ajoute tes charges fixes et tes dépenses : le bilan ne voit que ce que tu enregistres." });
   }
   return { month, totals, remaining, useless, uselessTotal, overCap, recurring, savingsRate, yearlySubscriptions, tips: tips.slice(0, 7) };
+}
+
+export interface GreenGoal {
+  /** Mois où l'on veut être dans le vert (février 2027 au plus tôt). */
+  targetMonth: string;
+  /** Jour de paye du mois cible. */
+  targetPay: string;
+  current: number;
+  /** Ce qu'on peut encore dépenser d'ici là. */
+  spendable: number;
+  /** Solde le plus bas possible juste avant la paye cible pour finir dans le vert. */
+  limit: number;
+}
+
+const FIRST_GREEN_TARGET = "2027-02";
+
+/**
+ * Objectif « vert » : solde actuel
+ *   + rentrées prévues (paye, rentrées récurrentes) après aujourd'hui jusqu'au jour de paye cible inclus
+ *   − charges fixes (dont le remboursement papa) prévues après aujourd'hui, y compris toutes celles du mois cible.
+ * Le mois cible est février 2027, puis le mois de la prochaine paye une fois février passé.
+ */
+export function greenGoal(state: AppState, today: string): GreenGoal | null {
+  const live = currentBalance(state, today);
+  if (!live) return null;
+  const payDay = state.settings.payDay;
+  const next = nextPayDate(today, payDay);
+  let targetMonth = monthOf(next);
+  if (targetMonth < FIRST_GREEN_TARGET) targetMonth = FIRST_GREEN_TARGET;
+  const targetPay = clampMonthDay(targetMonth, payDay);
+  let total = live.current;
+  let targetIncome = 0;
+  let targetFixed = 0;
+  for (const month of monthsBetween(monthOf(today), targetMonth)) {
+    const salary = salaryFor(state, month) ?? 0;
+    const payDate = clampMonthDay(month, payDay);
+    if (payDate > today && payDate <= targetPay) total += salary;
+    if (month === targetMonth) targetIncome += salary;
+    for (const income of activeIncomes(state, month)) {
+      const arrival = clampMonthDay(month, income.day ?? 1);
+      if (arrival > today && arrival <= targetPay) total += income.amount;
+      if (month === targetMonth) targetIncome += income.amount;
+    }
+    if (month <= FIXED_ALREADY_IN_BALANCE_UNTIL) continue;
+    for (const item of alive(state.fixedExpenses).filter((entry) => fixedApplies(entry, month))) {
+      const debit = clampMonthDay(month, item.debitDay ?? 1);
+      if (debit > today && (debit <= targetPay || month === targetMonth)) total -= item.amount;
+      if (month === targetMonth) targetFixed += item.amount;
+    }
+  }
+  return {
+    targetMonth,
+    targetPay,
+    current: live.current,
+    spendable: roundMoney(total),
+    limit: roundMoney(-(targetIncome - targetFixed)),
+  };
 }

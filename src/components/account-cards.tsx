@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { useFinance } from "@/components/finance-provider";
 import { Empty, Field, Glass, euro } from "@/components/kit";
-import { formatShortDate, monthOf, nowStamp, uid } from "@/lib/dates";
-import { activeIncomes, alive, currentBalance, softDeleteById, upsertById } from "@/lib/finance";
+import { formatMonth, formatShortDate, monthOf, nowStamp, uid } from "@/lib/dates";
+import { activeIncomes, alive, currentBalance, greenGoal, softDeleteById, upsertById } from "@/lib/finance";
 import type { RecurringIncome } from "@/lib/types";
 
 /** Montant signé : le solde peut être négatif. */
@@ -195,5 +195,28 @@ function IncomeForm({ initial, onDone }: { initial: RecurringIncome | null; onDo
         <button type="button" className="ghost-btn" onClick={onDone}>Annuler</button>
       </div>
     </div>
+  );
+}
+
+export function GreenGoalCard() {
+  const app = useFinance();
+  const goal = greenGoal(app.state, app.today);
+  if (!goal) return null;
+  const over = goal.spendable < 0;
+  const monthName = formatMonth(goal.targetMonth).split(" ")[0].toLowerCase();
+  return (
+    <Glass title={`Objectif : vert en ${monthName}`}>
+      <div className="glass-soft p-4">
+        <p className={`text-2xl font-semibold tabular-nums ${over ? "text-rose-300" : "text-emerald-300"}`}>
+          {over ? `Dépassement : ${euro(Math.abs(goal.spendable))}` : `Tu peux encore dépenser ${euro(goal.spendable)}`}
+        </p>
+        <p className="mt-1 text-sm text-white/65">
+          Limite avant la paye de {monthName} : {euro(goal.limit, 0)}
+        </p>
+        <p className="mt-2 text-xs text-white/50">
+          Pour être à 0 € ou plus juste après la paye de {monthName}, une fois les charges fixes du mois passées. Baisse à chaque dépense que tu rentres.
+        </p>
+      </div>
+    </Glass>
   );
 }

@@ -5,7 +5,7 @@ import { useFinance } from "@/components/finance-provider";
 import { useGo } from "@/components/go-context";
 import { Bar, CategoryIcon, Empty, Glass, Stat, colorAt, euro } from "@/components/kit";
 import { YearChart } from "@/components/charts";
-import { BalanceCard } from "@/components/account-cards";
+import { BalanceCard, GreenGoalCard } from "@/components/account-cards";
 import { formatShortDate, monthOf } from "@/lib/dates";
 import { activeCategories, allProjects, alive, categoryFor, monthTotals, resteAVivre, totalSetAside, yearSeries } from "@/lib/finance";
 
@@ -62,6 +62,8 @@ export function AccueilView() {
       </section>
 
       <BalanceCard />
+
+      <GreenGoalCard />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Épargne du mois" value={euro(totals.saved)} sub="versements et projets" tone="save" />

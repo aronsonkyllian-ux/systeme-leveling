@@ -10,6 +10,7 @@ import { frenchAuthError, getSupabase, supabaseConfigured } from "@/lib/supabase
 import { applyFixedSeed } from "@/lib/seed-fixed";
 import { applyIncomeBalanceSeed } from "@/lib/seed-income-balance";
 import { applyWifeJanuaryFix } from "@/lib/seed-wife-january";
+import { applySalaryPapaSeed } from "@/lib/seed-salary-papa";
 import { pullOverwrite, pushOverwrite, syncState } from "@/lib/sync";
 import type { AppState } from "@/lib/types";
 
@@ -144,7 +145,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       const stored = await loadState().catch(() => null);
       if (cancelled) return;
       const normalized = stored ? normalizeState(stored, day) : createInitialState(day, nowStamp());
-      const loaded = applyWifeJanuaryFix(applyIncomeBalanceSeed(applyFixedSeed(normalized, day, nowStamp()), nowStamp()), nowStamp());
+      const loaded = applySalaryPapaSeed(applyWifeJanuaryFix(applyIncomeBalanceSeed(applyFixedSeed(normalized, day, nowStamp()), nowStamp()), nowStamp()), nowStamp());
       stateRef.current = loaded;
       setState(loaded);
       setToday(day);

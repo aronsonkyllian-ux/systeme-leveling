@@ -35,6 +35,9 @@ export interface Settings {
   /** Jour du mois où la paye arrive (1 à 31). */
   payDay: number;
   planned: Planned;
+  /** Salaire mensuel habituel, utilisé pour les mois sans paye saisie (à partir de salaryFromMonth). */
+  monthlySalary?: number | null;
+  salaryFromMonth?: string | null;
   updatedAt: string;
 }
 
@@ -130,6 +133,8 @@ export interface Meta {
   seedIncomeBalance2026_12?: string;
   /** Horodatage du décalage unique de la participation de sa femme à janvier 2027. */
   seedWifeIncome2027_01?: string;
+  /** Horodatage de l'import unique du salaire (3 400 € le 3) et du remboursement papa. */
+  seedSalary2027_01?: string;
 }
 
 export interface AppState {

@@ -214,6 +214,9 @@ function readSettings(value: unknown): Settings {
       projects: Math.max(0, money(planned.projects)),
     },
     updatedAt: str(row.updatedAt) || base.updatedAt,
+    ...(num(row.monthlySalary) != null && isMonth(row.salaryFromMonth)
+      ? { monthlySalary: Math.max(0, money(row.monthlySalary)), salaryFromMonth: row.salaryFromMonth }
+      : {}),
   };
 }
 
@@ -282,6 +285,8 @@ function readMeta(value: unknown): Meta | undefined {
   if (income) meta.seedIncomeBalance2026_12 = income;
   const wife = str(row.seedWifeIncome2027_01);
   if (wife) meta.seedWifeIncome2027_01 = wife;
+  const salary = str(row.seedSalary2027_01);
+  if (salary) meta.seedSalary2027_01 = salary;
   return Object.keys(meta).length ? meta : undefined;
 }
 
