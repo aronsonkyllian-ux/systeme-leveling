@@ -1,4 +1,4 @@
-import { categoryId, defaultCategories, defaultProjects, defaultSettings, SEED_STAMP } from "@/lib/defaults";
+import { categoryId, defaultCategories, defaultPersoExercises, defaultPersoState, defaultProjects, defaultSettings, SEED_STAMP } from "@/lib/defaults";
 import { roundMoney } from "@/lib/format";
 import {
   PROJECT_IDS,
@@ -19,7 +19,12 @@ import {
   type Useful,
   type Versement,
   type VersementAccount,
-  type VintedSale,
+  type PersoCareEvent,
+  type PersoCareKind,
+  type PersoDayLog,
+  type PersoExercise,
+  type PersoState,
+  type WeightEntry,
 } from "@/lib/types";
 
 type Row = Record<string, unknown>;
@@ -187,18 +192,65 @@ function readVersement(row: Row): Versement | null {
   };
 }
 
-function readSale(row: Row): VintedSale | null {
+function readPersoExercise(row: Row, fallback: PersoExercise): PersoExercise {
+  const name = str(row.name, fallback.name) || fallback.name;
+  const detail = str(row.detail, fallback.detail);
+  return { id: fallback.id, name, detail, updatedAt: stamp(row.updatedAt) };
+}
+
+function readPersoDayLog(row: Row): PersoDayLog | null {
+  if (!isDate(row.date)) return null;
+  const done = Array.isArray(row.done)
+    ? [...new Set(row.done.filter((item): item is string => typeof item === "string" && item.trim().length > 0))].sort()
+    : [];
+  return { date: row.date, done, updatedAt: stamp(row.updatedAt) };
+}
+
+function readCareEvent(row: Row): PersoCareEvent | null {
   const id = str(row.id);
+  const kind = row.kind;
   if (!id || !isDate(row.date)) return null;
+  if (kind !== "shave" && kind !== "car-interior" && kind !== "car-exterior") return null;
+  return {
+    id,
+    kind: kind as PersoCareKind,
+    date: row.date,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readWeight(row: Row): WeightEntry | null {
+  const id = str(row.id);
+  const kg = num(row.kg);
+  if (!id || !isDate(row.date) || kg == null || kg < 25 || kg > 250) return null;
   return {
     id,
     date: row.date,
-    item: str(row.item),
-    price: money(row.price),
-    cost: optMoney(row.cost),
-    fees: optMoney(row.fees),
+    kg: Math.round(kg * 10) / 10,
     updatedAt: stamp(row.updatedAt),
     deletedAt: deleted(row.deletedAt),
+  };
+}
+
+function readPerso(value: unknown): PersoState {
+  const defaults = defaultPersoState();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
+  const row = rec(value);
+  const rawEx = rows(row.exercises);
+  const exercises = defaultPersoExercises().map((fallback) => {
+    const found = rawEx.find((item) => str(item.id) === fallback.id);
+    return found ? readPersoExercise(found, fallback) : fallback;
+  });
+  const rawTarget = num(row.targetWeight);
+  const targetWeight = rawTarget != null && rawTarget >= 25 && rawTarget <= 250 ? Math.round(rawTarget * 10) / 10 : null;
+  return {
+    exercises,
+    dailyLogs: compact(rows(row.dailyLogs).map(readPersoDayLog)),
+    careEvents: compact(rows(row.careEvents).map(readCareEvent)),
+    weights: compact(rows(row.weights).map(readWeight)),
+    targetWeight,
+    targetWeightUpdatedAt: stamp(row.targetWeightUpdatedAt),
   };
 }
 
@@ -270,7 +322,7 @@ export function createInitialState(today: string, now: string): AppState {
       projects: defaultProjects(today),
       contributions: [],
       versements: [],
-      vintedSales: [],
+      perso: defaultPersoState(),
     },
     today,
   );
@@ -341,7 +393,7 @@ function readCurrent(row: Row, today: string): AppState {
     projects: compact(rows(row.projects).map((item, index) => readProject(item, today, index))),
     contributions: compact(rows(row.contributions).map((item) => readContribution(item, PROJECT_IDS.epargne))),
     versements: compact(rows(row.versements).map(readVersement)),
-    vintedSales: compact(rows(row.vintedSales).map(readSale)),
+    perso: readPerso(row.perso),
     ...extraMoney(row, today),
   };
   return complete(state, today);
@@ -414,23 +466,6 @@ export function migrateLegacy(row: Row, today: string): AppState {
     ),
   );
 
-  const vintedSales: VintedSale[] = compact(
-    rows(row.earnings)
-      .filter((earning) => (num(earning.amount) ?? 0) > 0)
-      .map((earning) =>
-        readSale({
-          id: earning.id,
-          date: earning.date,
-          item: str(earning.note),
-          price: earning.amount,
-          cost: null,
-          fees: null,
-          updatedAt: earning.updatedAt,
-          deletedAt: earning.deletedAt,
-        }),
-      ),
-  );
-
   return complete(
     {
       ...base,
@@ -442,7 +477,7 @@ export function migrateLegacy(row: Row, today: string): AppState {
       projects,
       contributions,
       versements,
-      vintedSales,
+      perso: defaultPersoState(),
     },
     today,
   );

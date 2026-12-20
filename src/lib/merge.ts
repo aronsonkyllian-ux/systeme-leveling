@@ -1,4 +1,13 @@
-import { STATE_VERSION, type AccountBalance, type AppState, type Meta, type Profile, type Settings } from "@/lib/types";
+import {
+  STATE_VERSION,
+  type AccountBalance,
+  type AppState,
+  type Meta,
+  type PersoDayLog,
+  type PersoState,
+  type Profile,
+  type Settings,
+} from "@/lib/types";
 
 function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]): T[] {
   const map = new Map<string, T>();
@@ -7,6 +16,27 @@ function mergeById<T extends { id: string; updatedAt: string }>(a: T[], b: T[]):
     if (!previous || item.updatedAt > previous.updatedAt) map.set(item.id, item);
   }
   return [...map.values()].sort((left, right) => left.id.localeCompare(right.id));
+}
+
+function mergeDayLogs(a: PersoDayLog[], b: PersoDayLog[]): PersoDayLog[] {
+  const map = new Map<string, PersoDayLog>();
+  for (const item of [...a, ...b]) {
+    const previous = map.get(item.date);
+    if (!previous || item.updatedAt > previous.updatedAt) map.set(item.date, item);
+  }
+  return [...map.values()].sort((left, right) => left.date.localeCompare(right.date));
+}
+
+function mergePerso(a: PersoState, b: PersoState): PersoState {
+  const targetNewer = a.targetWeightUpdatedAt >= b.targetWeightUpdatedAt ? a : b;
+  return {
+    exercises: mergeById(a.exercises, b.exercises),
+    dailyLogs: mergeDayLogs(a.dailyLogs, b.dailyLogs),
+    careEvents: mergeById(a.careEvents, b.careEvents),
+    weights: mergeById(a.weights, b.weights),
+    targetWeight: targetNewer.targetWeight,
+    targetWeightUpdatedAt: targetNewer.targetWeightUpdatedAt,
+  };
 }
 
 function mergeProfile(a: Profile, b: Profile): Profile {
@@ -70,6 +100,6 @@ export function mergeStates(local: AppState, remote: AppState): AppState {
     projects: mergeById(local.projects, remote.projects),
     contributions: mergeById(local.contributions, remote.contributions),
     versements: mergeById(local.versements, remote.versements),
-    vintedSales: mergeById(local.vintedSales, remote.vintedSales),
+    perso: mergePerso(local.perso, remote.perso),
   };
 }

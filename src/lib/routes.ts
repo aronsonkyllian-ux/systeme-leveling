@@ -13,14 +13,14 @@ export function stripBase(pathname: string): string {
   return stripped.replace(/\/$/, "") || "/";
 }
 
-export type ViewId = "accueil" | "budget" | "projets" | "versements" | "vinted" | "reglages";
+export type ViewId = "accueil" | "budget" | "projets" | "versements" | "perso" | "reglages";
 
 export const ROUTES: { href: string; label: string; view: ViewId }[] = [
   { href: "/", label: "Accueil", view: "accueil" },
   { href: "/budget", label: "Budget", view: "budget" },
   { href: "/projets", label: "Projets", view: "projets" },
   { href: "/versements", label: "Versements", view: "versements" },
-  { href: "/vinted", label: "Vinted", view: "vinted" },
+  { href: "/perso", label: "Perso", view: "perso" },
   { href: "/reglages", label: "Réglages", view: "reglages" },
 ];
 
@@ -30,6 +30,7 @@ const ALIASES: Record<string, ViewId> = {
   "/argent": "budget",
   "/rapport": "budget",
   "/crypto": "versements",
+  "/vinted": "accueil",
 };
 
 export function viewFromPath(path: string): ViewId {

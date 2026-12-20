@@ -163,7 +163,6 @@ function SalaryCard({ month }: { month: string }) {
         ) : null}
       </form>
       {error ? <p className="mt-2 text-sm text-rose-300">{error}</p> : null}
-      <p className="mt-2 text-xs text-white/50">Les ventes Vinted ne comptent pas ici : elles restent dans leur onglet.</p>
     </Glass>
   );
 }

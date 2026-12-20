@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     default: "Mes Finances",
     template: "%s — Mes Finances",
   },
-  description: "Le tableau de bord financier de Kyllian : reste à vivre, budget, projets, versements et Vinted.",
+  description: "Le tableau de bord de Kyllian : finances, budget, projets, versements et suivi perso.",
   applicationName: "Mes Finances",
   manifest: "/systeme-leveling/manifest.webmanifest",
   robots: { index: false, follow: false },

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { HandCoins, LayoutDashboard, PiggyBank, Plus, Settings, Store, Target, Wallet, X } from "lucide-react";
+import { HandCoins, LayoutDashboard, PiggyBank, Plus, Settings, Sparkles, Target, Wallet, X } from "lucide-react";
+import { cn } from "cn";
 import { useFinance } from "@/components/finance-provider";
 import { useGo } from "@/components/go-context";
 import { QuickAdd } from "@/components/quick-add";
@@ -13,7 +14,7 @@ const ICONS: Record<ViewId, typeof Wallet> = {
   budget: Wallet,
   projets: Target,
   versements: PiggyBank,
-  vinted: Store,
+  perso: Sparkles,
   reglages: Settings,
 };
 
@@ -35,6 +36,7 @@ function useOffline() {
 export function Chrome({ view, children }: { view: ViewId; children: ReactNode }) {
   const app = useFinance();
   const go = useGo();
+  const isPerso = view === "perso";
   const offline = useOffline() || app.syncStatus === "offline";
   const dot = offline
     ? { color: "bg-amber-300", label: "Hors ligne" }
@@ -48,7 +50,7 @@ export function Chrome({ view, children }: { view: ViewId; children: ReactNode }
   const main = ROUTES.filter((route) => route.view !== "reglages");
 
   return (
-    <div className="min-h-dvh">
+    <div className={cn("min-h-dvh", isPerso && "theme-perso")}>
       <div className="bg-blobs" aria-hidden="true">
         <span />
         <span />
@@ -58,9 +60,9 @@ export function Chrome({ view, children }: { view: ViewId; children: ReactNode }
       <aside className="glass-side fixed inset-y-0 left-0 z-30 hidden w-60 flex-col px-3 py-5 md:flex">
         <div className="flex items-center gap-2 px-2">
           <span className="brand-mark">
-            <HandCoins className="size-4" />
+            {isPerso ? <Sparkles className="size-4" /> : <HandCoins className="size-4" />}
           </span>
-          <p className="text-lg font-semibold">Mes Finances</p>
+          <p className="text-lg font-semibold">{isPerso ? "Perso" : "Mes Finances"}</p>
         </div>
         <nav className="mt-6 grid gap-1">
           {ROUTES.map((route) => {
@@ -73,18 +75,20 @@ export function Chrome({ view, children }: { view: ViewId; children: ReactNode }
             );
           })}
         </nav>
-        <button type="button" className="add-btn mt-6" onClick={() => app.setQuickAdd(true)}>
-          <Plus className="size-4" /> Ajouter une dépense
-        </button>
+        {!isPerso ? (
+          <button type="button" className="add-btn mt-6" onClick={() => app.setQuickAdd(true)}>
+            <Plus className="size-4" /> Ajouter une dépense
+          </button>
+        ) : null}
       </aside>
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 backdrop-blur-md md:px-8 [background:rgba(11,16,38,0.55)]">
+        <header className="glass-header sticky top-0 z-20 flex items-center justify-between gap-3 px-4 py-3 backdrop-blur-md md:px-8">
           <div className="flex min-w-0 items-center gap-2 md:hidden">
             <span className="brand-mark">
-              <HandCoins className="size-4" />
+              {isPerso ? <Sparkles className="size-4" /> : <HandCoins className="size-4" />}
             </span>
-            <p className="truncate font-semibold">Mes Finances</p>
+            <p className="truncate font-semibold">{isPerso ? "Perso" : "Mes Finances"}</p>
           </div>
           <p className="hidden text-sm text-white/60 md:block">{formatLongDate(app.today)}</p>
           <div className="flex items-center gap-2">
@@ -104,9 +108,11 @@ export function Chrome({ view, children }: { view: ViewId; children: ReactNode }
         </main>
       </div>
 
-      <button type="button" className="fab md:hidden" aria-label="Ajouter une dépense" onClick={() => app.setQuickAdd(true)}>
-        <Plus className="size-7" />
-      </button>
+      {!isPerso ? (
+        <button type="button" className="fab md:hidden" aria-label="Ajouter une dépense" onClick={() => app.setQuickAdd(true)}>
+          <Plus className="size-7" />
+        </button>
+      ) : null}
 
       <nav className="tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 md:hidden">
         {main.map((route) => {

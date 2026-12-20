@@ -117,12 +117,40 @@ export interface Versement extends Tracked {
   note: string;
 }
 
-export interface VintedSale extends Tracked {
+export interface PersoExercise {
+  id: string;
+  name: string;
+  detail: string;
+  updatedAt: string;
+}
+
+export interface PersoDayLog {
+  /** Date locale AAAA-MM-JJ (sert d'identifiant). */
   date: string;
-  item: string;
-  price: number;
-  cost: number | null;
-  fees: number | null;
+  /** Identifiants cochés ce jour (exo-1..3, stretching, protein). */
+  done: string[];
+  updatedAt: string;
+}
+
+export type PersoCareKind = "shave" | "car-interior" | "car-exterior";
+
+export interface PersoCareEvent extends Tracked {
+  kind: PersoCareKind;
+  date: string;
+}
+
+export interface WeightEntry extends Tracked {
+  date: string;
+  kg: number;
+}
+
+export interface PersoState {
+  exercises: PersoExercise[];
+  dailyLogs: PersoDayLog[];
+  careEvents: PersoCareEvent[];
+  weights: WeightEntry[];
+  targetWeight: number | null;
+  targetWeightUpdatedAt: string;
 }
 
 /** Marqueurs internes (migrations ponctuelles), fusionnés entre appareils. */
@@ -155,7 +183,7 @@ export interface AppState {
   projects: Project[];
   contributions: Contribution[];
   versements: Versement[];
-  vintedSales: VintedSale[];
+  perso: PersoState;
 }
 
 export const BUCKET_LABELS: Record<Bucket, string> = {

@@ -9,7 +9,7 @@ import { AccueilView } from "@/components/views/accueil";
 import { BudgetView } from "@/components/views/budget";
 import { ProjetsView } from "@/components/views/projets";
 import { VersementsView } from "@/components/views/versements";
-import { VintedView } from "@/components/views/vinted";
+import { PersoView } from "@/components/views/perso";
 import { ReglagesView } from "@/components/views/reglages";
 
 export function AppShell() {
@@ -43,7 +43,7 @@ export function AppShell() {
             {view === "budget" ? <BudgetView /> : null}
             {view === "projets" ? <ProjetsView /> : null}
             {view === "versements" ? <VersementsView /> : null}
-            {view === "vinted" ? <VintedView /> : null}
+            {view === "perso" ? <PersoView /> : null}
             {view === "reglages" ? <ReglagesView /> : null}
           </Chrome>
         ) : null}

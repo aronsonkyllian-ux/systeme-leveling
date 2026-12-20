@@ -66,3 +66,13 @@ export function formatShortDate(iso: string): string {
 export function uid(): string {
   return crypto.randomUUID();
 }
+
+/** Lundi (AAAA-MM-JJ) de la semaine ISO locale contenant `iso`. */
+export function weekStartISO(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const day = dt.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  dt.setDate(dt.getDate() + diff);
+  return todayISO(dt);
+}

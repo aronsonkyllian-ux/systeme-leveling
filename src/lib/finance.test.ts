@@ -7,12 +7,11 @@ import {
   nextPayDate,
   projectProgress,
   resteAVivre,
-  saleProfit,
   versementSummary,
-  vintedSummary,
 } from "@/lib/finance";
 import { mergeStates } from "@/lib/merge";
 import { createInitialState, normalizeState } from "@/lib/migrate";
+import { addWeight, careStatus, deleteWeight, getDayDoneSet, isBeforeSportStart, parseWeight, setTargetWeight, sortedWeights, toggleCare, toggleDayItem, updateExercises } from "@/lib/perso";
 import { PROJECT_IDS, type AppState } from "@/lib/types";
 
 const NOW = "2026-12-16T10:00:00.000Z";
@@ -147,7 +146,7 @@ describe("projets", () => {
   });
 });
 
-describe("bilan, versements et Vinted", () => {
+describe("bilan et versements", () => {
   it("ne compte jamais versements et projets comme évitables, et donne le coût annuel des abonnements", () => {
     const report = buildReport(withMoney(), "2026-12");
     assert.equal(report.uselessTotal, 45);
@@ -169,18 +168,16 @@ describe("bilan, versements et Vinted", () => {
     assert.equal(summary.series.at(-1)?.tradeRepublic, 150);
   });
 
-  it("calcule le bénéfice Vinted hors budget", () => {
-    const state = withMoney();
-    state.vintedSales.push(
-      { ...tracked("s1"), date: "2026-12-05", item: "Veste", price: 40, cost: 15, fees: 2 },
-      { ...tracked("s2"), date: "2026-12-06", item: "Jean", price: 20, cost: null, fees: null },
-    );
-    assert.equal(saleProfit(state.vintedSales[0]), 23);
-    const summary = vintedSummary(state, "2026-12");
-    assert.equal(summary.revenue, 60);
-    assert.equal(summary.profit, 43);
-    assert.equal(summary.count, 2);
-    assert.equal(resteAVivre(state, TODAY).income, 2000);
+  it("ignore silencieusement les anciennes clés vintedSales au chargement sans perdre les finances", () => {
+    const baseState = withMoney();
+    const withOldVinted = {
+      ...baseState,
+      vintedSales: [{ ...tracked("s1"), date: "2026-12-05", item: "Veste", price: 40, cost: 15, fees: 2 }],
+    };
+    const loaded = normalizeState(withOldVinted, TODAY);
+    assert.equal("vintedSales" in loaded, false);
+    assert.equal(loaded.salaries[0].amount, 2000);
+    assert.equal(loaded.perso.exercises.length, 3);
   });
 });
 
@@ -234,7 +231,6 @@ describe("migration de l'ancienne application", () => {
     assert.equal(state.contributions.find((item) => item.id === "s2")?.projectId, PROJECT_IDS.epargne);
     assert.ok(state.projects.some((item) => item.id === PROJECT_IDS.epargne));
     assert.ok(state.projects.some((item) => item.id === PROJECT_IDS.vacances));
-    assert.deepEqual(state.vintedSales.map((item) => [item.id, item.price, item.item]), [["v1", 25, "Pull"]]);
     assert.deepEqual(state.versements.map((item) => [item.account, item.amount]), [["crypto", 50]]);
   });
 
@@ -260,5 +256,53 @@ describe("migration de l'ancienne application", () => {
     assert.equal(state.version, 2);
     assert.equal(state.categories.length > 5, true);
     assert.equal(state.projects.length, 3);
+  });
+});
+
+describe("onglet Perso (routine, entretien, poids)", () => {
+  it("gère la routine du jour, le badge janvier et la modification des exercices", () => {
+    const state = createInitialState(TODAY, NOW);
+    assert.equal(isBeforeSportStart("2026-12-20"), true);
+    assert.equal(isBeforeSportStart("2027-01-01"), false);
+    let perso = toggleDayItem(state.perso, "2026-12-20", "stretching", NOW);
+    assert.equal(getDayDoneSet(perso, "2026-12-20").has("stretching"), true);
+    perso = toggleDayItem(perso, "2026-12-20", "stretching", LATER);
+    assert.equal(getDayDoneSet(perso, "2026-12-20").has("stretching"), false);
+    perso = updateExercises(perso, [{ id: "exo-1", name: "Tractions pronation", detail: "4 × 8" }], LATER);
+    assert.equal(perso.exercises[0].name, "Tractions pronation");
+    assert.equal(perso.exercises[0].detail, "4 × 8");
+  });
+
+  it("suit le rasage par semaine et la voiture par mois avec annulation", () => {
+    let perso = createInitialState(TODAY, NOW).perso;
+    perso = toggleCare(perso, "shave", "2026-12-10", NOW);
+    assert.equal(careStatus(perso, "shave", "2026-12-10").doneNow, true);
+    assert.equal(careStatus(perso, "shave", "2026-12-20").doneNow, false);
+    assert.equal(careStatus(perso, "shave", "2026-12-20").lastDate, "2026-12-10");
+    perso = toggleCare(perso, "shave", "2026-12-20", LATER);
+    assert.equal(careStatus(perso, "shave", "2026-12-20").doneNow, true);
+    perso = toggleCare(perso, "shave", "2026-12-20", "2026-12-20T12:00:00.000Z");
+    assert.equal(careStatus(perso, "shave", "2026-12-20").doneNow, false);
+    assert.equal(careStatus(perso, "shave", "2026-12-20").lastDate, "2026-12-10");
+
+    perso = toggleCare(perso, "car-interior", "2026-12-20", LATER);
+    assert.equal(careStatus(perso, "car-interior", "2026-12-28").doneNow, true);
+    assert.equal(careStatus(perso, "car-interior", "2027-01-02").doneNow, false);
+  });
+
+  it("enregistre, trie, supprime les pesées et fusionne entre appareils", () => {
+    assert.equal(parseWeight("68,5"), 68.5);
+    assert.equal(parseWeight("10"), null);
+    const a = createInitialState(TODAY, NOW);
+    const b = createInitialState(TODAY, NOW);
+    a.perso = addWeight(a.perso, "2026-12-20", 69.2, NOW);
+    a.perso = addWeight(a.perso, "2026-12-13", 68.5, NOW);
+    b.perso = setTargetWeight(b.perso, 75, LATER);
+    const merged = mergeStates(a, b);
+    const list = sortedWeights(merged.perso);
+    assert.deepEqual(list.map((w) => w.kg), [68.5, 69.2]);
+    assert.equal(merged.perso.targetWeight, 75);
+    const afterDel = deleteWeight(merged.perso, list[0].id, LATER);
+    assert.equal(sortedWeights(afterDel).length, 1);
   });
 });

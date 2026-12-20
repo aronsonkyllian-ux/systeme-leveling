@@ -448,35 +448,6 @@ export function versementSummary(state: AppState, month: string, length = 12): V
   };
 }
 
-export interface VintedSummary {
-  revenue: number;
-  costs: number;
-  fees: number;
-  profit: number;
-  count: number;
-  totalRevenue: number;
-  totalProfit: number;
-  totalCount: number;
-}
-
-export function saleProfit(sale: { price: number; cost: number | null; fees: number | null }): number {
-  return roundMoney(sale.price - (sale.cost ?? 0) - (sale.fees ?? 0));
-}
-
-export function vintedSummary(state: AppState, month: string): VintedSummary {
-  const all = alive(state.vintedSales);
-  const inMonth = all.filter((item) => monthOf(item.date) === month);
-  return {
-    revenue: sum(inMonth.map((item) => item.price)),
-    costs: sum(inMonth.map((item) => item.cost ?? 0)),
-    fees: sum(inMonth.map((item) => item.fees ?? 0)),
-    profit: sum(inMonth.map(saleProfit)),
-    count: inMonth.length,
-    totalRevenue: sum(all.map((item) => item.price)),
-    totalProfit: sum(all.map(saleProfit)),
-    totalCount: all.length,
-  };
-}
 
 export interface RecurringSpend {
   label: string;

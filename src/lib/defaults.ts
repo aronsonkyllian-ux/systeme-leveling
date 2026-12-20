@@ -1,4 +1,4 @@
-import type { Bucket, Category, Project, Settings } from "@/lib/types";
+import type { Bucket, Category, PersoExercise, PersoState, Project, Settings } from "@/lib/types";
 import { PROJECT_IDS } from "@/lib/types";
 
 /** Horodatage fixe des éléments créés par défaut : deux appareils produisent le même état. */
@@ -60,5 +60,24 @@ export function defaultSettings(): Settings {
     payDay: 1,
     planned: { tradeRepublic: 0, crypto: 0, projects: 0 },
     updatedAt: SEED_STAMP,
+  };
+}
+
+export function defaultPersoExercises(): PersoExercise[] {
+  return [
+    { id: "exo-1", name: "Chaise romaine — Tractions ou Dips", detail: "3 × 8–10", updatedAt: SEED_STAMP },
+    { id: "exo-2", name: "Haltères — Bras & épaules", detail: "3 × 12", updatedAt: SEED_STAMP },
+    { id: "exo-3", name: "Tapis — Abdos / Gainage", detail: "3 × 45 s", updatedAt: SEED_STAMP },
+  ];
+}
+
+export function defaultPersoState(): PersoState {
+  return {
+    exercises: defaultPersoExercises(),
+    dailyLogs: [],
+    careEvents: [],
+    weights: [],
+    targetWeight: null,
+    targetWeightUpdatedAt: SEED_STAMP,
   };
 }
