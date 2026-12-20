@@ -31,6 +31,7 @@ function mergePerso(a: PersoState, b: PersoState): PersoState {
   const targetNewer = a.targetWeightUpdatedAt >= b.targetWeightUpdatedAt ? a : b;
   return {
     exercises: mergeById(a.exercises, b.exercises),
+    healthHabits: mergeById(a.healthHabits ?? [], b.healthHabits ?? []),
     dailyLogs: mergeDayLogs(a.dailyLogs, b.dailyLogs),
     careEvents: mergeById(a.careEvents, b.careEvents),
     weights: mergeById(a.weights, b.weights),

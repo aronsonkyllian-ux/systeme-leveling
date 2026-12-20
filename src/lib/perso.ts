@@ -1,6 +1,6 @@
 import { monthOf, uid, weekStartISO } from "@/lib/dates";
 import { alive, softDeleteById, upsertById } from "@/lib/finance";
-import type { PersoCareKind, PersoState, WeightEntry } from "@/lib/types";
+import type { PersoCareKind, PersoHabit, PersoState, WeightEntry } from "@/lib/types";
 
 /** Date officielle de démarrage du sport et des protéines. */
 export const SPORT_START_DATE = "2027-01-01";
@@ -127,4 +127,50 @@ export function parseWeight(input: string): number | null {
 
 export function formatKg(kg: number): string {
   return `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1, minimumFractionDigits: kg % 1 === 0 ? 0 : 1 }).format(kg)} kg`;
+}
+
+/* ---------- Santé du jour (v16) ---------- */
+
+export function activeHabits(perso: PersoState): PersoHabit[] {
+  return alive(perso.healthHabits ?? []).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+
+export function addHabit(perso: PersoState, name: string, detail: string, now: string): PersoState {
+  const clean = name.trim();
+  if (!clean) return perso;
+  const list = perso.healthHabits ?? [];
+  const order = list.reduce((max, item) => Math.max(max, item.order), -1) + 1;
+  return {
+    ...perso,
+    healthHabits: upsertById(list, { id: "habit-" + uid(), name: clean, detail: detail.trim(), order, updatedAt: now, deletedAt: null }),
+  };
+}
+
+export function updateHabit(perso: PersoState, id: string, name: string, detail: string, now: string): PersoState {
+  const list = perso.healthHabits ?? [];
+  const found = list.find((item) => item.id === id);
+  const clean = name.trim();
+  if (!found || !clean) return perso;
+  if (found.name === clean && found.detail === detail.trim()) return perso;
+  return { ...perso, healthHabits: upsertById(list, { ...found, name: clean, detail: detail.trim(), updatedAt: now }) };
+}
+
+export function deleteHabit(perso: PersoState, id: string, now: string): PersoState {
+  return { ...perso, healthHabits: softDeleteById(perso.healthHabits ?? [], id, now) };
+}
+
+export interface RingProgress {
+  done: number;
+  total: number;
+  includesSport: boolean;
+}
+
+/** Avant le 1er janvier 2027 : seulement Santé du jour. Ensuite : Santé + Sport & masse. */
+export function ringProgress(perso: PersoState, today: string): RingProgress {
+  const done = getDayDoneSet(perso, today);
+  const includesSport = !isBeforeSportStart(today);
+  const ids = activeHabits(perso).map((item) => item.id);
+  if (includesSport) ids.push(...perso.exercises.map((item) => item.id), ROUTINE_PROTEIN_ID);
+  const unique = [...new Set(ids)];
+  return { done: unique.filter((id) => done.has(id)).length, total: unique.length, includesSport };
 }

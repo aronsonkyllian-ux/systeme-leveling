@@ -6,19 +6,23 @@ import { useFinance } from "@/components/finance-provider";
 import { formatLongDate, formatShortDate, nowStamp } from "@/lib/dates";
 import {
   ROUTINE_PROTEIN_ID,
-  ROUTINE_STRETCH_ID,
+  activeHabits,
+  addHabit,
   addWeight,
   careStatus,
+  deleteHabit,
   deleteWeight,
   formatKg,
   getDayDoneSet,
   isBeforeSportStart,
   parseWeight,
+  ringProgress,
   setTargetWeight,
   sortedWeights,
   toggleCare,
   toggleDayItem,
   updateExercises,
+  updateHabit,
 } from "@/lib/perso";
 import type { PersoCareKind, WeightEntry } from "@/lib/types";
 
@@ -94,21 +98,58 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   );
 }
 
+function Row({ checked, title, detail, onClick }: { checked: boolean; title: string; detail?: string; onClick: () => void }) {
+  return (
+    <button type="button" className="perso-row" aria-pressed={checked} onClick={onClick}>
+      <span className="perso-circle" aria-hidden="true">
+        {checked ? <Check className="size-3.5 stroke-[3]" /> : null}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={checked ? "block text-sm font-medium text-amber-100/50 line-through" : "block text-sm font-medium text-[#fef9ee]"}>
+          {title}
+        </span>
+        {detail ? <span className="block text-xs text-amber-200/50">{detail}</span> : null}
+      </span>
+    </button>
+  );
+}
+
+function SectionHead({ title, badge, onEdit }: { title: string; badge?: string; onEdit?: () => void }) {
+  return (
+    <div className="mb-1 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        <p className="kicker">{title}</p>
+        {badge ? (
+          <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-200/75">{badge}</span>
+        ) : null}
+      </div>
+      {onEdit ? (
+        <button type="button" className="link-btn inline-flex items-center gap-1 text-xs" onClick={onEdit}>
+          <Pencil className="size-3" />
+          Modifier
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 function RoutineSection() {
   const app = useFinance();
   const perso = app.state.perso;
   const today = app.today;
   const beforeJan = isBeforeSportStart(today);
   const done = getDayDoneSet(perso, today);
+  const habits = activeHabits(perso);
+  const ring = ringProgress(perso, today);
 
   const [editing, setEditing] = useState(false);
   const [drafts, setDrafts] = useState(() =>
     perso.exercises.map((item) => ({ id: item.id, name: item.name, detail: item.detail })),
   );
-
-  const allIds = [...perso.exercises.map((item) => item.id), ROUTINE_STRETCH_ID, ROUTINE_PROTEIN_ID];
-  const totalItems = allIds.length;
-  const doneCount = allIds.filter((id) => done.has(id)).length;
+  const [editingHabits, setEditingHabits] = useState(false);
+  const [habitDrafts, setHabitDrafts] = useState<{ id: string; name: string; detail: string }[]>([]);
+  const [newName, setNewName] = useState("");
+  const [newDetail, setNewDetail] = useState("");
 
   function toggle(itemId: string) {
     app.update((state) => ({
@@ -124,41 +165,94 @@ function RoutineSection() {
 
   function saveEdit(event: React.FormEvent) {
     event.preventDefault();
-    app.update(
-      (state) => ({
-        ...state,
-        perso: updateExercises(state.perso, drafts, nowStamp()),
-      }),
-      "Exercices mis à jour",
-    );
+    app.update((state) => ({ ...state, perso: updateExercises(state.perso, drafts, nowStamp()) }), "Exercices mis à jour");
     setEditing(false);
+  }
+
+  function startHabits() {
+    setHabitDrafts(habits.map((item) => ({ id: item.id, name: item.name, detail: item.detail })));
+    setNewName("");
+    setNewDetail("");
+    setEditingHabits(true);
+  }
+
+  function saveHabits(event: React.FormEvent) {
+    event.preventDefault();
+    app.update((state) => {
+      const now = nowStamp();
+      let next = state.perso;
+      for (const d of habitDrafts) next = updateHabit(next, d.id, d.name, d.detail, now);
+      if (newName.trim()) next = addHabit(next, newName, newDetail, now);
+      return { ...state, perso: next };
+    }, "Habitudes mises à jour");
+    setEditingHabits(false);
+  }
+
+  function removeHabit(id: string) {
+    app.update((state) => ({ ...state, perso: deleteHabit(state.perso, id, nowStamp()) }), "Habitude supprimée");
+    setHabitDrafts((list) => list.filter((item) => item.id !== id));
   }
 
   return (
     <>
-      {/* Hero flottant avec anneau doré Apple Fitness */}
       <section className="flex flex-col items-center pt-1 text-center">
-        <ProgressRing done={doneCount} total={totalItems} />
+        <ProgressRing done={ring.done} total={ring.total} />
         <p className="mt-3 text-base font-semibold tracking-tight text-[#fef9ee]">{shortLongDate(today)}</p>
-        {beforeJan ? (
-          <p className="mt-1 rounded-full bg-amber-400/10 px-3 py-0.5 text-[11px] font-medium text-amber-200/75">
-            Sport &amp; protéines dès janvier
-          </p>
-        ) : null}
       </section>
 
-      {/* Liste hairline Routine du jour */}
       <section>
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="kicker">Routine du jour</p>
-          {!editing ? (
-            <button type="button" className="link-btn inline-flex items-center gap-1 text-xs" onClick={startEdit}>
-              <Pencil className="size-3" />
-              Modifier
-            </button>
-          ) : null}
-        </div>
+        <SectionHead title="Santé du jour" onEdit={editingHabits ? undefined : startHabits} />
+        {editingHabits ? (
+          <form onSubmit={saveHabits} className="mt-2 grid gap-2.5">
+            {habitDrafts.map((draft) => (
+              <div key={draft.id} className="glass-soft grid gap-2 p-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    className="glass-input flex-1"
+                    value={draft.name}
+                    placeholder="Habitude"
+                    onChange={(e) => setHabitDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, name: e.target.value } : item)))}
+                  />
+                  <button
+                    type="button"
+                    className="icon-btn size-8 text-amber-100/45 hover:text-rose-300"
+                    aria-label={"Supprimer " + draft.name}
+                    onClick={() => removeHabit(draft.id)}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  className="glass-input"
+                  value={draft.detail}
+                  placeholder="Détail (optionnel)"
+                  onChange={(e) => setHabitDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, detail: e.target.value } : item)))}
+                />
+              </div>
+            ))}
+            <div className="glass-soft grid gap-2 p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-200/65">Nouvelle habitude</p>
+              <input type="text" className="glass-input" value={newName} placeholder="Ex. Pas de soda" onChange={(e) => setNewName(e.target.value)} />
+              <input type="text" className="glass-input" value={newDetail} placeholder="Détail (optionnel)" onChange={(e) => setNewDetail(e.target.value)} />
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button type="submit" className="add-btn">Enregistrer</button>
+              <button type="button" className="ghost-btn" onClick={() => setEditingHabits(false)}>Annuler</button>
+            </div>
+          </form>
+        ) : (
+          <div className="hairline-list">
+            {habits.map((h) => (
+              <Row key={h.id} checked={done.has(h.id)} title={h.name} detail={h.detail} onClick={() => toggle(h.id)} />
+            ))}
+          </div>
+        )}
+      </section>
 
+      <section>
+        <SectionHead title="Sport & masse" badge={beforeJan ? "Dès janvier" : undefined} onEdit={editing ? undefined : startEdit} />
         {editing ? (
           <form onSubmit={saveEdit} className="mt-2 grid gap-2.5">
             {drafts.map((draft, index) => (
@@ -169,88 +263,28 @@ function RoutineSection() {
                   className="glass-input"
                   value={draft.name}
                   placeholder="Nom de l'exercice"
-                  onChange={(e) =>
-                    setDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, name: e.target.value } : item)))
-                  }
+                  onChange={(e) => setDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, name: e.target.value } : item)))}
                 />
                 <input
                   type="text"
                   className="glass-input"
                   value={draft.detail}
                   placeholder="Séries / répétitions (ex. 3 × 12)"
-                  onChange={(e) =>
-                    setDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, detail: e.target.value } : item)))
-                  }
+                  onChange={(e) => setDrafts((list) => list.map((item) => (item.id === draft.id ? { ...item, detail: e.target.value } : item)))}
                 />
               </div>
             ))}
             <div className="flex gap-2 pt-1">
-              <button type="submit" className="add-btn">
-                Enregistrer
-              </button>
-              <button type="button" className="ghost-btn" onClick={() => setEditing(false)}>
-                Annuler
-              </button>
+              <button type="submit" className="add-btn">Enregistrer</button>
+              <button type="button" className="ghost-btn" onClick={() => setEditing(false)}>Annuler</button>
             </div>
           </form>
         ) : (
           <div className="hairline-list">
-            {perso.exercises.map((exo) => {
-              const checked = done.has(exo.id);
-              return (
-                <button
-                  key={exo.id}
-                  type="button"
-                  className="perso-row"
-                  aria-pressed={checked}
-                  onClick={() => toggle(exo.id)}
-                >
-                  <span className="perso-circle" aria-hidden="true">
-                    {checked ? <Check className="size-3.5 stroke-[3]" /> : null}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={checked ? "block text-sm font-medium text-amber-100/50 line-through" : "block text-sm font-medium text-[#fef9ee]"}>
-                      {exo.name}
-                    </span>
-                    {exo.detail ? <span className="block text-xs text-amber-200/50">{exo.detail}</span> : null}
-                  </span>
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              className="perso-row"
-              aria-pressed={done.has(ROUTINE_STRETCH_ID)}
-              onClick={() => toggle(ROUTINE_STRETCH_ID)}
-            >
-              <span className="perso-circle" aria-hidden="true">
-                {done.has(ROUTINE_STRETCH_ID) ? <Check className="size-3.5 stroke-[3]" /> : null}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className={done.has(ROUTINE_STRETCH_ID) ? "block text-sm font-medium text-amber-100/50 line-through" : "block text-sm font-medium text-[#fef9ee]"}>
-                  Étirements
-                </span>
-                <span className="block text-xs text-amber-200/50">5–10 min</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="perso-row"
-              aria-pressed={done.has(ROUTINE_PROTEIN_ID)}
-              onClick={() => toggle(ROUTINE_PROTEIN_ID)}
-            >
-              <span className="perso-circle" aria-hidden="true">
-                {done.has(ROUTINE_PROTEIN_ID) ? <Check className="size-3.5 stroke-[3]" /> : null}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className={done.has(ROUTINE_PROTEIN_ID) ? "block text-sm font-medium text-amber-100/50 line-through" : "block text-sm font-medium text-[#fef9ee]"}>
-                  Protéines
-                </span>
-                <span className="block text-xs text-amber-200/50">Apport quotidien</span>
-              </span>
-            </button>
+            {perso.exercises.map((exo) => (
+              <Row key={exo.id} checked={done.has(exo.id)} title={exo.name} detail={exo.detail} onClick={() => toggle(exo.id)} />
+            ))}
+            <Row checked={done.has(ROUTINE_PROTEIN_ID)} title="Protéines" detail="Apport quotidien" onClick={() => toggle(ROUTINE_PROTEIN_ID)} />
           </div>
         )}
       </section>

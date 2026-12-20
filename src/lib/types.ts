@@ -159,8 +159,17 @@ export interface WeightEntry extends Tracked {
   kg: number;
 }
 
+export interface PersoHabit extends Tracked {
+  name: string;
+  detail: string;
+  /** Ordre d'affichage. */
+  order: number;
+}
+
 export interface PersoState {
   exercises: PersoExercise[];
+  /** Habitudes « Santé du jour » (v16), éditables. */
+  healthHabits: PersoHabit[];
   dailyLogs: PersoDayLog[];
   careEvents: PersoCareEvent[];
   weights: WeightEntry[];

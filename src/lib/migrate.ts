@@ -1,4 +1,4 @@
-import { categoryId, defaultCategories, defaultPersoExercises, defaultPersoState, defaultProjects, defaultSettings, SEED_STAMP } from "@/lib/defaults";
+import { categoryId, defaultCategories, defaultHealthHabits, defaultPersoExercises, defaultPersoState, defaultProjects, defaultSettings, SEED_STAMP } from "@/lib/defaults";
 import { roundMoney } from "@/lib/format";
 import {
   PROJECT_IDS,
@@ -25,6 +25,7 @@ import {
   type PersoCareKind,
   type PersoDayLog,
   type PersoExercise,
+  type PersoHabit,
   type PersoState,
   type WeightEntry,
 } from "@/lib/types";
@@ -235,6 +236,21 @@ function readWeight(row: Row): WeightEntry | null {
   };
 }
 
+function readHabit(row: Row, index: number): PersoHabit | null {
+  const id = str(row.id);
+  const name = str(row.name).trim();
+  if (!id || !name) return null;
+  const order = num(row.order);
+  return {
+    id,
+    name,
+    detail: str(row.detail),
+    order: order == null ? index : order,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
 function readPerso(value: unknown): PersoState {
   const defaults = defaultPersoState();
   if (!value || typeof value !== "object" || Array.isArray(value)) return defaults;
@@ -246,8 +262,12 @@ function readPerso(value: unknown): PersoState {
   });
   const rawTarget = num(row.targetWeight);
   const targetWeight = rawTarget != null && rawTarget >= 25 && rawTarget <= 250 ? Math.round(rawTarget * 10) / 10 : null;
+  const healthHabits = Array.isArray(row.healthHabits)
+    ? compact(rows(row.healthHabits).map(readHabit))
+    : defaultHealthHabits();
   return {
     exercises,
+    healthHabits,
     dailyLogs: compact(rows(row.dailyLogs).map(readPersoDayLog)),
     careEvents: compact(rows(row.careEvents).map(readCareEvent)),
     weights: compact(rows(row.weights).map(readWeight)),

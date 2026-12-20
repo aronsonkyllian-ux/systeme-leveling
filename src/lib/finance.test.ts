@@ -20,6 +20,8 @@ import {
 } from "@/lib/finance";
 import { mergeStates } from "@/lib/merge";
 import { createInitialState, normalizeState } from "@/lib/migrate";
+import { defaultPersoState } from "@/lib/defaults";
+import { activeHabits, addHabit, deleteHabit, ringProgress, updateHabit } from "@/lib/perso";
 import { addWeight, careStatus, deleteWeight, getDayDoneSet, isBeforeSportStart, parseWeight, setTargetWeight, sortedWeights, toggleCare, toggleDayItem, updateExercises } from "@/lib/perso";
 import { PROJECT_IDS, type AppState } from "@/lib/types";
 
@@ -385,5 +387,39 @@ describe("v15 portefeuille et valorisation", () => {
     assert.ok(summary.investedEur > 170 && summary.investedEur < 176);
     assert.ok(summary.currentValueEur > summary.investedEur);
     assert.ok(summary.pnlPct != null && summary.pnlPct > 0);
+  });
+});
+
+describe("v16 santé du jour", () => {
+  it("initialise les 5 habitudes et garde l'existant", () => {
+    const base = createInitialState("2026-12-20", NOW);
+    let perso = toggleDayItem(base.perso, "2026-12-20", "stretching", NOW);
+    perso = updateExercises(perso, [{ id: "exo-1", name: "Dips", detail: "3x8" }], NOW);
+    perso = addWeight(perso, "2026-12-20", 60, NOW);
+    const legacyPerso: Record<string, unknown> = { ...perso };
+    delete legacyPerso.healthHabits;
+    const loaded = normalizeState(JSON.parse(JSON.stringify({ ...base, perso: legacyPerso })), "2026-12-20");
+    assert.equal(activeHabits(loaded.perso).length, 5);
+    assert.equal(loaded.perso.exercises[0].name, "Dips");
+    assert.equal(sortedWeights(loaded.perso).length, 1);
+    assert.equal(ringProgress(loaded.perso, "2026-12-20").done, 1);
+  });
+  it("ajoute, modifie et supprime une habitude", () => {
+    let p = defaultPersoState();
+    p = addHabit(p, "Pas de soda", "", NOW);
+    assert.equal(activeHabits(p).length, 6);
+    const id = activeHabits(p)[5].id;
+    p = updateHabit(p, id, "Zéro soda", "x", LATER);
+    assert.equal(activeHabits(p)[5].name, "Zéro soda");
+    p = deleteHabit(p, id, LATER);
+    assert.equal(activeHabits(p).length, 5);
+  });
+  it("anneau avant / après le 1er janvier", () => {
+    let p = defaultPersoState();
+    p = toggleDayItem(p, "2026-12-20", "exo-1", NOW);
+    p = toggleDayItem(p, "2026-12-20", "health-water", NOW);
+    assert.deepEqual(ringProgress(p, "2026-12-20"), { done: 1, total: 5, includesSport: false });
+    p = toggleDayItem(p, "2027-01-01", "exo-1", NOW);
+    assert.deepEqual(ringProgress(p, "2027-01-01"), { done: 1, total: 9, includesSport: true });
   });
 });

@@ -1,4 +1,4 @@
-import type { Bucket, Category, PersoExercise, PersoState, Project, Settings } from "@/lib/types";
+import type { Bucket, Category, PersoExercise, PersoHabit, PersoState, Project, Settings } from "@/lib/types";
 import { PROJECT_IDS } from "@/lib/types";
 
 /** Horodatage fixe des éléments créés par défaut : deux appareils produisent le même état. */
@@ -71,9 +71,21 @@ export function defaultPersoExercises(): PersoExercise[] {
   ];
 }
 
+export function defaultHealthHabits(): PersoHabit[] {
+  const rows: [string, string, string][] = [
+    ["health-fruits", "Fruits & légumes", "1 fruit + légumes"],
+    ["health-water", "Eau", "1,5 à 2 L"],
+    ["health-walk", "Marche / air frais", "15–20 min"],
+    ["stretching", "Étirements", "5–10 min · mobilité"],
+    ["health-sleep", "Sommeil", "7–8 h · coucher correct"],
+  ];
+  return rows.map(([id, name, detail], order) => ({ id, name, detail, order, updatedAt: SEED_STAMP, deletedAt: null }));
+}
+
 export function defaultPersoState(): PersoState {
   return {
     exercises: defaultPersoExercises(),
+    healthHabits: defaultHealthHabits(),
     dailyLogs: [],
     careEvents: [],
     weights: [],
