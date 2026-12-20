@@ -12,6 +12,8 @@ import { applyIncomeBalanceSeed } from "@/lib/seed-income-balance";
 import { applyWifeJanuaryFix } from "@/lib/seed-wife-january";
 import { applySalaryPapaSeed } from "@/lib/seed-salary-papa";
 import { applyBalanceMovesFix } from "@/lib/seed-balance-fix";
+import { applyWifeIntoFixedSeed } from "@/lib/seed-wife-into-fixed";
+import { applyPortfolioSeed } from "@/lib/seed-portfolio";
 import { pullOverwrite, pushOverwrite, syncState } from "@/lib/sync";
 import type { AppState } from "@/lib/types";
 
@@ -146,7 +148,23 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       const stored = await loadState().catch(() => null);
       if (cancelled) return;
       const normalized = stored ? normalizeState(stored, day) : createInitialState(day, nowStamp());
-      const loaded = applyBalanceMovesFix(applySalaryPapaSeed(applyWifeJanuaryFix(applyIncomeBalanceSeed(applyFixedSeed(normalized, day, nowStamp()), nowStamp()), nowStamp()), nowStamp()), nowStamp());
+      const stamp = nowStamp();
+      const loaded = applyPortfolioSeed(
+        applyWifeIntoFixedSeed(
+          applyBalanceMovesFix(
+            applySalaryPapaSeed(
+              applyWifeJanuaryFix(
+                applyIncomeBalanceSeed(applyFixedSeed(normalized, day, stamp), stamp),
+                stamp,
+              ),
+              stamp,
+            ),
+            stamp,
+          ),
+          stamp,
+        ),
+        stamp,
+      );
       stateRef.current = loaded;
       setState(loaded);
       setToday(day);

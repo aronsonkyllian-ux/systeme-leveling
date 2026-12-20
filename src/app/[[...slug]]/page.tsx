@@ -5,6 +5,7 @@ export function generateStaticParams() {
     { slug: [] },
     { slug: ["budget"] },
     { slug: ["projets"] },
+    { slug: ["portefeuille"] },
     { slug: ["versements"] },
     { slug: ["perso"] },
     { slug: ["reglages"] },

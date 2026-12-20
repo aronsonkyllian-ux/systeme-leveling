@@ -1,3 +1,12 @@
+import { balanceTimeline, greenGoal, monthTotals } from "@/lib/finance";
+import { applyFixedSeed } from "./seed-fixed";
+import { applyIncomeBalanceSeed } from "./seed-income-balance";
+import { applyWifeJanuaryFix } from "./seed-wife-january";
+import { applySalaryPapaSeed } from "./seed-salary-papa";
+import { applyBalanceMovesFix } from "./seed-balance-fix";
+import { applyWifeIntoFixedSeed } from "./seed-wife-into-fixed";
+import { applyPortfolioSeed } from "./seed-portfolio";
+import { evaluatePortfolio } from "./quotes";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -304,5 +313,77 @@ describe("onglet Perso (routine, entretien, poids)", () => {
     assert.equal(merged.perso.targetWeight, 75);
     const afterDel = deleteWeight(merged.perso, list[0].id, LATER);
     assert.equal(sortedWeights(afterDel).length, 1);
+  });
+});
+
+describe("v15 participation femme dans les charges fixes", () => {
+  it("passe les charges fixes nettes à 1 499 € dès janvier tout en gardant l'objectif à 1 019 €", () => {
+    let state = createInitialState("2026-12-20", NOW);
+    state = applyFixedSeed(state, "2026-12-20", NOW);
+    state = applyIncomeBalanceSeed(state, NOW);
+    state = applyWifeJanuaryFix(state, NOW);
+    state = applySalaryPapaSeed(state, NOW);
+    state = applyBalanceMovesFix(state, NOW);
+    state = applyWifeIntoFixedSeed(state, LATER);
+
+    // Décembre 2026 : charges fixes brutes = 2 199 €, pas de participation encore.
+    const dec = monthTotals(state, "2026-12");
+    assert.equal(dec.fixedTotal, 2199);
+    assert.equal(dec.extraIncome, 0);
+
+    // Janvier 2027 : 2 199 - 700 + 1 000 (papa) = 2 499 €, rentrée unique 3 400 €.
+    const jan = monthTotals(state, "2027-01");
+    assert.equal(jan.fixedTotal, 2499);
+    assert.equal(jan.income, 3400);
+    assert.equal(jan.extraIncome, 0);
+
+    // Février 2027 : 2 199 - 700 = 1 499 €, rentrée unique 3 400 €.
+    const feb = monthTotals(state, "2027-02");
+    assert.equal(feb.fixedTotal, 1499);
+    assert.equal(feb.income, 3400);
+    assert.equal(feb.extraIncome, 0);
+
+    // Objectif février strictement égal à 1 019 € avec solde -1 783 €.
+    const goal = greenGoal(state, "2026-12-20");
+    assert.ok(goal);
+    assert.equal(goal.current, -1783);
+    assert.equal(goal.spendable, 1019);
+
+    // Prochaines échéances : plus de ligne Femme séparée, Charges nettes à -1 499 €.
+    const tl = balanceTimeline(state, "2026-12-20");
+    assert.ok(tl);
+    const events = tl.points.flatMap((p) => p.events.filter((e) => e.label !== "Dépenses"));
+    assert.equal(events.some((e) => e.label === "Femme"), false);
+    assert.deepEqual(
+      events.map((e) => [e.label, e.amount]),
+      [
+        ["Charges nettes", -1499],
+        ["Paye", 3400],
+        ["Papa", -1000],
+        ["Charges nettes", -1499],
+        ["Paye", 3400],
+      ],
+    );
+  });
+});
+
+describe("v15 portefeuille et valorisation", () => {
+  it("importe les 5 actions Trade Republic + ETH OKX (sans Intel ni CW8) et calcule la perf", () => {
+    let state = createInitialState("2026-12-20", NOW);
+    state = applyPortfolioSeed(state, NOW);
+    const holdings = state.holdings ?? [];
+    assert.equal(holdings.length, 6);
+    const tickers = holdings.map((h) => h.ticker).sort();
+    assert.deepEqual(tickers, ["ASC", "DFIN", "ETH", "LPG", "NUE", "PSX"]);
+
+    const summary = evaluatePortfolio(holdings, {
+      ASC: { ticker: "ASC", priceEur: 18, priceNative: 19.2, currency: "USD", dayChangePct: 1, source: "yahoo" },
+      ETH: { ticker: "ETH", priceEur: 1450, priceNative: 1450, currency: "EUR", dayChangePct: null, source: "coinbase" },
+    });
+    assert.equal(summary.stocks.length, 5);
+    assert.equal(summary.cryptos.length, 1);
+    assert.ok(summary.investedEur > 170 && summary.investedEur < 176);
+    assert.ok(summary.currentValueEur > summary.investedEur);
+    assert.ok(summary.pnlPct != null && summary.pnlPct > 0);
   });
 });

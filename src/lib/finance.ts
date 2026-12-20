@@ -699,8 +699,10 @@ export function balanceTimeline(state: AppState, today: string): BalanceTimeline
       if (month > FIXED_ALREADY_IN_BALANCE_UNTIL) {
         const charges = alive(state.fixedExpenses).filter((item) => fixedApplies(item, month) && date === clampMonthDay(month, item.debitDay ?? 1));
         const papa = charges.filter((item) => item.id.includes("papa"));
-        const rest = roundMoney(charges.filter((item) => !item.id.includes("papa")).reduce((a, item) => a + item.amount, 0));
-        if (rest > 0) events.push({ label: "Charges", amount: -rest });
+        const nonPapa = charges.filter((item) => !item.id.includes("papa"));
+        const hasDeduction = nonPapa.some((item) => item.amount < 0);
+        const rest = roundMoney(nonPapa.reduce((a, item) => a + item.amount, 0));
+        if (rest > 0) events.push({ label: hasDeduction ? "Charges nettes" : "Charges", amount: -rest });
         for (const item of papa) events.push({ label: "Papa", amount: -item.amount });
       }
     }

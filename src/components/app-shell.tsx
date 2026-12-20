@@ -8,7 +8,7 @@ import { stripBase, titleForView, viewFromPath, withBase } from "@/lib/routes";
 import { AccueilView } from "@/components/views/accueil";
 import { BudgetView } from "@/components/views/budget";
 import { ProjetsView } from "@/components/views/projets";
-import { VersementsView } from "@/components/views/versements";
+import { PortefeuilleView } from "@/components/views/portefeuille";
 import { PersoView } from "@/components/views/perso";
 import { ReglagesView } from "@/components/views/reglages";
 
@@ -42,7 +42,7 @@ export function AppShell() {
             {view === "accueil" ? <AccueilView /> : null}
             {view === "budget" ? <BudgetView /> : null}
             {view === "projets" ? <ProjetsView /> : null}
-            {view === "versements" ? <VersementsView /> : null}
+            {view === "portefeuille" ? <PortefeuilleView /> : null}
             {view === "perso" ? <PersoView /> : null}
             {view === "reglages" ? <ReglagesView /> : null}
           </Chrome>

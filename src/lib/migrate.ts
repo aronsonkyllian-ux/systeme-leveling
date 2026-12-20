@@ -10,6 +10,8 @@ import {
   type Contribution,
   type Expense,
   type FixedExpense,
+  type Holding,
+  type HoldingKind,
   type Meta,
   type Project,
   type RecurringIncome,
@@ -341,6 +343,10 @@ function readMeta(value: unknown): Meta | undefined {
   if (salary) meta.seedSalary2027_01 = salary;
   const moves = str(row.balanceMovesFrom2026_12);
   if (moves) meta.balanceMovesFrom2026_12 = moves;
+  const wifeFixed = str(row.seedWifeIntoFixed2027_01);
+  if (wifeFixed) meta.seedWifeIntoFixed2027_01 = wifeFixed;
+  const portfolio = str(row.seedPortfolio2026_12);
+  if (portfolio) meta.seedPortfolio2026_12 = portfolio;
   return Object.keys(meta).length ? meta : undefined;
 }
 
@@ -359,6 +365,27 @@ function readIncome(row: Row, today: string): RecurringIncome | null {
   };
 }
 
+function readHolding(row: Row): Holding | null {
+  const id = str(row.id);
+  const ticker = str(row.ticker).trim().toUpperCase();
+  const quantity = num(row.quantity);
+  const avgPriceEur = num(row.avgPriceEur);
+  if (!id || !ticker || quantity == null || quantity <= 0 || avgPriceEur == null || avgPriceEur < 0) return null;
+  const kind: HoldingKind = row.kind === "crypto" ? "crypto" : "stock";
+  return {
+    id,
+    ticker,
+    name: str(row.name, ticker) || ticker,
+    kind,
+    account: str(row.account, kind === "crypto" ? "OKX" : "Trade Republic") || (kind === "crypto" ? "OKX" : "Trade Republic"),
+    quantity: Math.round(quantity * 1e8) / 1e8,
+    avgPriceEur: Math.round(avgPriceEur * 10000) / 10000,
+    boughtOn: isDate(row.boughtOn) ? row.boughtOn : null,
+    updatedAt: stamp(row.updatedAt),
+    deletedAt: deleted(row.deletedAt),
+  };
+}
+
 function readBalance(value: unknown): AccountBalance | null {
   if (!value || typeof value !== "object") return null;
   const row = rec(value);
@@ -370,6 +397,7 @@ function readBalance(value: unknown): AccountBalance | null {
 function extraMoney(row: Row, today: string): Partial<AppState> {
   const extra: Partial<AppState> = {};
   if (Array.isArray(row.recurringIncomes)) extra.recurringIncomes = compact(rows(row.recurringIncomes).map((item) => readIncome(item, today)));
+  if (Array.isArray(row.holdings)) extra.holdings = compact(rows(row.holdings).map(readHolding));
   const balance = readBalance(row.balance);
   if (balance) extra.balance = balance;
   return extra;

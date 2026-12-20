@@ -10,6 +10,21 @@ export type ProjectKind = "vacances" | "urgence" | "autre";
 
 export type VersementAccount = "trade-republic" | "crypto";
 
+export type HoldingKind = "stock" | "crypto";
+
+export interface Holding extends Tracked {
+  ticker: string;
+  name: string;
+  kind: HoldingKind;
+  /** Plateforme (ex. Trade Republic, OKX). */
+  account: string;
+  quantity: number;
+  /** Prix de revient unitaire moyen en € (frais inclus). */
+  avgPriceEur: number;
+  /** Date d'achat facultative AAAA-MM-JJ. */
+  boughtOn?: string | null;
+}
+
 interface Tracked {
   id: string;
   updatedAt: string;
@@ -165,6 +180,10 @@ export interface Meta {
   seedSalary2027_01?: string;
   /** Correction unique du 2026-12-17 : horodatage à partir duquel les mouvements datés du jour du solde comptent. */
   balanceMovesFrom2026_12?: string;
+  /** Migration unique v15 : intégration de la participation femme (-700 €) dans les charges fixes dès 2027-01. */
+  seedWifeIntoFixed2027_01?: string;
+  /** Migration unique v15 : import initial du portefeuille Trade Republic + OKX. */
+  seedPortfolio2026_12?: string;
 }
 
 export interface AppState {
@@ -183,6 +202,7 @@ export interface AppState {
   projects: Project[];
   contributions: Contribution[];
   versements: Versement[];
+  holdings?: Holding[];
   perso: PersoState;
 }
 

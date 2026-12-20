@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { HandCoins, LayoutDashboard, PiggyBank, Plus, Settings, Sparkles, Target, Wallet, X } from "lucide-react";
+import { HandCoins, LayoutDashboard, Plus, Settings, Sparkles, Target, TrendingUp, Wallet, X } from "lucide-react";
 import { cn } from "cn";
 import { useFinance } from "@/components/finance-provider";
 import { useGo } from "@/components/go-context";
@@ -13,7 +13,7 @@ const ICONS: Record<ViewId, typeof Wallet> = {
   accueil: LayoutDashboard,
   budget: Wallet,
   projets: Target,
-  versements: PiggyBank,
+  portefeuille: TrendingUp,
   perso: Sparkles,
   reglages: Settings,
 };

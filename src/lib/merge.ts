@@ -70,6 +70,10 @@ function mergeMeta(a: Meta | undefined, b: Meta | undefined): Meta | undefined {
   if (salary.length) meta.seedSalary2027_01 = salary[0];
   const moves = [a?.balanceMovesFrom2026_12, b?.balanceMovesFrom2026_12].filter((v): v is string => Boolean(v)).sort();
   if (moves.length) meta.balanceMovesFrom2026_12 = moves[0];
+  const wifeFixed = [a?.seedWifeIntoFixed2027_01, b?.seedWifeIntoFixed2027_01].filter((v): v is string => Boolean(v)).sort();
+  if (wifeFixed.length) meta.seedWifeIntoFixed2027_01 = wifeFixed[0];
+  const portfolio = [a?.seedPortfolio2026_12, b?.seedPortfolio2026_12].filter((v): v is string => Boolean(v)).sort();
+  if (portfolio.length) meta.seedPortfolio2026_12 = portfolio[0];
   return Object.keys(meta).length ? meta : undefined;
 }
 
@@ -100,6 +104,9 @@ export function mergeStates(local: AppState, remote: AppState): AppState {
     projects: mergeById(local.projects, remote.projects),
     contributions: mergeById(local.contributions, remote.contributions),
     versements: mergeById(local.versements, remote.versements),
+    ...(local.holdings || remote.holdings
+      ? { holdings: mergeById(local.holdings ?? [], remote.holdings ?? []) }
+      : {}),
     perso: mergePerso(local.perso, remote.perso),
   };
 }
