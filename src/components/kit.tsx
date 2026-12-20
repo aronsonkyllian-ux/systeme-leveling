@@ -67,12 +67,12 @@ export function CategoryIcon({ icon, className, color }: { icon: string; classNa
 
 export function Glass({ title, kicker, action, className, children }: { title?: ReactNode; kicker?: string; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn("glass p-4 sm:p-5", className)}>
+    <section className={cn("glass", className)}>
       {title || kicker || action ? (
-        <header className="mb-3 flex items-start justify-between gap-3">
+        <header className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             {kicker ? <p className="kicker">{kicker}</p> : null}
-            {title ? <h2 className="mt-0.5 text-base font-semibold text-white sm:text-lg">{title}</h2> : null}
+            {title ? <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[#f8fafc] sm:text-lg">{title}</h2> : null}
           </div>
           {action}
         </header>
@@ -94,12 +94,12 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function Stat({ label, value, sub, tone, className }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "in" | "out" | "save"; className?: string }) {
   return (
-    <div className={cn("glass-soft p-3", className)}>
-      <p className="text-xs text-white/60">{label}</p>
-      <p className={cn("mt-1 text-lg font-semibold tabular-nums", tone === "in" && "text-emerald-300", tone === "out" && "text-rose-300", tone === "save" && "text-cyan-300")}>
+    <div className={cn("py-2", className)}>
+      <p className="text-xs text-[#8b95a7]">{label}</p>
+      <p className={cn("mt-0.5 text-xl font-bold tracking-tight tabular-nums", tone === "in" && "text-emerald-300", tone === "out" && "text-rose-300", tone === "save" && "text-cyan-300")}>
         {value}
       </p>
-      {sub ? <p className="mt-0.5 text-xs text-white/50">{sub}</p> : null}
+      {sub ? <p className="mt-0.5 text-[11px] text-[#8b95a7]/80">{sub}</p> : null}
     </div>
   );
 }

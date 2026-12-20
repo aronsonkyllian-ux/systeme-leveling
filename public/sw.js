@@ -1,5 +1,5 @@
 const BASE = "/systeme-leveling";
-const CACHE = "finances-shell-v13";
+const CACHE = "finances-shell-v14";
 const PAGES = ["/", "/budget/", "/projets/", "/versements/", "/perso/", "/reglages/"].map(
   (page) => `${BASE}${page}`,
 );

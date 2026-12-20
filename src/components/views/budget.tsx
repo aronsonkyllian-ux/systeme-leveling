@@ -32,24 +32,45 @@ export function BudgetView() {
     return colorAt(index < 0 ? categories.length : index);
   };
 
+  const afterFixed = totals.income - totals.fixedTotal;
+
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Budget du mois</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <h1 className="text-xl font-bold tracking-tight text-[#f8fafc]">Budget</h1>
         <MonthNav month={month} onChange={setMonth} />
       </div>
 
+      {/* En-tête chiffré flottant directement sur le fond OLED */}
+      <section className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-white/[0.06] pb-5 sm:grid-cols-4">
+        <Stat
+          label={totals.extraIncome > 0 ? "Rentrées" : "Rentrées"}
+          value={euro(totals.income, 0)}
+          sub={
+            totals.extraIncome > 0
+              ? `paye ${euro(totals.salary ?? 0, 0)} + ${euro(totals.extraIncome, 0)}`
+              : app.state.settings.salaryFromMonth && month < app.state.settings.salaryFromMonth
+                ? "dès janvier"
+                : undefined
+          }
+          tone="in"
+        />
+        <Stat label="Charges fixes" value={euro(totals.fixedTotal, 0)} sub="fixes & abos" tone="out" />
+        <Stat
+          label={totals.income > 0 ? "Reste après fixes" : "Dépenses variables"}
+          value={euro(totals.income > 0 ? afterFixed : totals.variable, 0)}
+          sub={totals.income > 0 ? `variables ${euro(totals.variable, 0)}` : "ce mois-ci"}
+          tone={totals.income > 0 ? (afterFixed >= 0 ? "save" : "out") : "out"}
+        />
+        <Stat label="Mis de côté" value={euro(totals.saved, 0)} sub="versements & projets" tone="save" />
+      </section>
+
       <SalaryCard key={month} month={month} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label={totals.extraIncome > 0 ? "Rentrées" : "Paye"} value={euro(totals.income)} sub={totals.extraIncome > 0 ? `paye ${euro(totals.salary ?? 0, 0)} + autres ${euro(totals.extraIncome, 0)}` : undefined} tone="in" />
-        <Stat label="Charges et abonnements" value={euro(totals.fixedTotal)} tone="out" />
-        <Stat label="Dépenses variables" value={euro(totals.variable)} tone="out" />
-        <Stat label="Mis de côté" value={euro(totals.saved)} sub="versements et projets" tone="save" />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Glass kicker="Répartition" title="Où part ton argent">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="surface-soft p-4">
+          <p className="kicker">Répartition</p>
+          <h2 className="mt-0.5 mb-3 text-base font-semibold tracking-tight text-[#f8fafc]">Où part ton argent</h2>
           {spend.length === 0 ? (
             <Empty>Aucune dépense ce mois-ci.</Empty>
           ) : (
@@ -59,18 +80,18 @@ export function BudgetView() {
                 center={euro(totals.spending, 0)}
                 sub="dépensés"
               />
-              <ul className="grid gap-1.5 text-sm">
+              <ul className="hairline-list text-sm">
                 {spend.slice(0, 8).map((row) => (
-                  <li key={row.category} className="flex items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: colorOf(row.category) }} />
-                    <span className="min-w-0 flex-1 truncate">{row.category}</span>
-                    <span className="tabular-nums text-white/75">{euro(row.total, 0)}</span>
+                  <li key={row.category} className="flex items-center gap-2.5 py-1.5">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(row.category) }} />
+                    <span className="min-w-0 flex-1 truncate text-[#f8fafc]">{row.category}</span>
+                    <span className="tabular-nums text-[#8b95a7]">{euro(row.total, 0)}</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-        </Glass>
+        </section>
 
         <SplitCard month={month} />
       </div>
