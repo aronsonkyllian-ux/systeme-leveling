@@ -284,6 +284,31 @@ describe("onglet Perso (routine, entretien, poids)", () => {
     assert.equal(perso.exercises[0].detail, "4 × 8");
   });
 
+  it("garde le rasage fait 7 jours glissants, même après un dimanche", () => {
+    let perso = createInitialState(TODAY, NOW).perso;
+    // 2026-12-20 est un dimanche.
+    perso = toggleCare(perso, "shave", "2026-12-20", NOW);
+    assert.equal(careStatus(perso, "shave", "2026-12-20").doneNow, true);
+    // Le lundi suivant, il reste fait (l'ancienne semaine calendaire le remettait « À faire »).
+    assert.equal(careStatus(perso, "shave", "2026-12-21").doneNow, true);
+    assert.equal(careStatus(perso, "shave", "2026-12-26").doneNow, true);
+    // 6 jours après : encore fait. 7 jours après : à faire.
+    assert.equal(careStatus(perso, "shave", "2026-12-26").lastDate, "2026-12-20");
+    assert.equal(careStatus(perso, "shave", "2026-12-27").doneNow, false);
+    assert.equal(careStatus(perso, "shave", "2026-12-27").lastDate, "2026-12-20");
+
+    // Annulation un autre jour de la fenêtre glissante : retire le rasage du dimanche.
+    perso = toggleCare(perso, "shave", "2026-12-22", LATER);
+    assert.equal(careStatus(perso, "shave", "2026-12-22").doneNow, false);
+    assert.equal(careStatus(perso, "shave", "2026-12-21").doneNow, false);
+    assert.equal(careStatus(perso, "shave", "2026-12-22").lastDate, null);
+
+    // Nouveau rasage après la fenêtre : repart pour 7 jours, y compris au changement de mois.
+    perso = toggleCare(perso, "shave", "2026-12-28", LATER);
+    assert.equal(careStatus(perso, "shave", "2027-01-03").doneNow, true);
+    assert.equal(careStatus(perso, "shave", "2027-01-04").doneNow, false);
+  });
+
   it("suit le rasage par semaine et la voiture par mois avec annulation", () => {
     let perso = createInitialState(TODAY, NOW).perso;
     perso = toggleCare(perso, "shave", "2026-12-10", NOW);

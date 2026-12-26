@@ -1,5 +1,5 @@
-import { monthOf, uid, weekStartISO } from "@/lib/dates";
-import { alive, softDeleteById, upsertById } from "@/lib/finance";
+import { monthOf, uid } from "@/lib/dates";
+import { alive, daysBetween, softDeleteById, upsertById } from "@/lib/finance";
 import type { PersoCareKind, PersoHabit, PersoState, WeightEntry } from "@/lib/types";
 
 /** Date officielle de démarrage du sport et des protéines. */
@@ -47,6 +47,9 @@ export function updateExercises(
   return { ...perso, exercises };
 }
 
+/** Le rasage reste « Fait » tant que moins de 7 jours se sont écoulés depuis le dernier rasage. */
+export const SHAVE_INTERVAL_DAYS = 7;
+
 export interface CareStatus {
   doneNow: boolean;
   lastDate: string | null;
@@ -58,11 +61,14 @@ export function careStatus(perso: PersoState, kind: PersoCareKind, today: string
     .filter((item) => item.kind === kind)
     .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
   const lastDate = list[0]?.date ?? null;
-  const currentWeek = weekStartISO(today);
   const currentMonth = monthOf(today);
-  const current = list.filter((item) =>
-    kind === "shave" ? weekStartISO(item.date) === currentWeek : monthOf(item.date) === currentMonth,
-  );
+  // Rasage : « Fait » pendant 7 jours glissants après le dernier rasage (pas la semaine calendaire).
+  // Voiture : mois calendaire.
+  const current = list.filter((item) => {
+    if (kind !== "shave") return monthOf(item.date) === currentMonth;
+    const elapsed = daysBetween(item.date, today);
+    return elapsed >= 0 && elapsed < SHAVE_INTERVAL_DAYS;
+  });
   return {
     doneNow: current.length > 0,
     lastDate,

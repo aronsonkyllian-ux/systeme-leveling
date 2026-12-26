@@ -319,7 +319,7 @@ function CareSection() {
       kind: "shave" as PersoCareKind,
       icon: Scissors,
       title: "Rasage",
-      freq: "Chaque semaine",
+      freq: "1× par semaine",
       status: shave,
       toast: { done: "Rasage noté", undone: "Rasage annulé" },
     },
@@ -362,7 +362,13 @@ function CareSection() {
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-[#fef9ee]">{item.title}</span>
                 <span className="block text-xs text-amber-200/50">
-                  {item.status.lastDate ? `Dernier : ${formatShortDate(item.status.lastDate)}` : item.freq}
+                  {item.kind === "shave"
+                    ? item.status.lastDate
+                      ? `${item.freq} · Dernier : ${formatShortDate(item.status.lastDate)}`
+                      : item.freq
+                    : item.status.lastDate
+                      ? `Dernier : ${formatShortDate(item.status.lastDate)}`
+                      : item.freq}
                 </span>
               </span>
               <span
