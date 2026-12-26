@@ -5,6 +5,7 @@ import { Car, Check, Droplets, Pencil, Scissors, Sparkles, Target, Trash2 } from
 import { useFinance } from "@/components/finance-provider";
 import { formatLongDate, formatShortDate, nowStamp } from "@/lib/dates";
 import {
+  ROUTINE_PROTEIN_BAR_ID,
   ROUTINE_PROTEIN_ID,
   activeHabits,
   addHabit,
@@ -285,6 +286,7 @@ function RoutineSection() {
               <Row key={exo.id} checked={done.has(exo.id)} title={exo.name} detail={exo.detail} onClick={() => toggle(exo.id)} />
             ))}
             <Row checked={done.has(ROUTINE_PROTEIN_ID)} title="Protéines" detail="Apport quotidien" onClick={() => toggle(ROUTINE_PROTEIN_ID)} />
+            <Row checked={done.has(ROUTINE_PROTEIN_BAR_ID)} title="Barre protéinée" detail="1 par jour" onClick={() => toggle(ROUTINE_PROTEIN_BAR_ID)} />
           </div>
         )}
       </section>

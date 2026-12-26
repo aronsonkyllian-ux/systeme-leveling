@@ -7,6 +7,8 @@ export const SPORT_START_DATE = "2027-01-01";
 
 export const ROUTINE_STRETCH_ID = "stretching";
 export const ROUTINE_PROTEIN_ID = "protein";
+/** Barre protéinée, 1 par jour (v17) — id distinct de ROUTINE_PROTEIN_ID. */
+export const ROUTINE_PROTEIN_BAR_ID = "protein-bar";
 
 export function isBeforeSportStart(today: string): boolean {
   return today < SPORT_START_DATE;
@@ -170,7 +172,7 @@ export function ringProgress(perso: PersoState, today: string): RingProgress {
   const done = getDayDoneSet(perso, today);
   const includesSport = !isBeforeSportStart(today);
   const ids = activeHabits(perso).map((item) => item.id);
-  if (includesSport) ids.push(...perso.exercises.map((item) => item.id), ROUTINE_PROTEIN_ID);
+  if (includesSport) ids.push(...perso.exercises.map((item) => item.id), ROUTINE_PROTEIN_ID, ROUTINE_PROTEIN_BAR_ID);
   const unique = [...new Set(ids)];
   return { done: unique.filter((id) => done.has(id)).length, total: unique.length, includesSport };
 }

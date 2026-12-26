@@ -21,7 +21,7 @@ import {
 import { mergeStates } from "@/lib/merge";
 import { createInitialState, normalizeState } from "@/lib/migrate";
 import { defaultPersoState } from "@/lib/defaults";
-import { activeHabits, addHabit, deleteHabit, ringProgress, updateHabit } from "@/lib/perso";
+import { ROUTINE_PROTEIN_BAR_ID, ROUTINE_PROTEIN_ID, activeHabits, addHabit, deleteHabit, ringProgress, updateHabit } from "@/lib/perso";
 import { addWeight, careStatus, deleteWeight, getDayDoneSet, isBeforeSportStart, parseWeight, setTargetWeight, sortedWeights, toggleCare, toggleDayItem, updateExercises } from "@/lib/perso";
 import { PROJECT_IDS, type AppState } from "@/lib/types";
 
@@ -420,6 +420,19 @@ describe("v16 santé du jour", () => {
     p = toggleDayItem(p, "2026-12-20", "health-water", NOW);
     assert.deepEqual(ringProgress(p, "2026-12-20"), { done: 1, total: 5, includesSport: false });
     p = toggleDayItem(p, "2027-01-01", "exo-1", NOW);
-    assert.deepEqual(ringProgress(p, "2027-01-01"), { done: 1, total: 9, includesSport: true });
+    assert.deepEqual(ringProgress(p, "2027-01-01"), { done: 1, total: 10, includesSport: true });
+  });
+  it("barre protéinée : quotidienne, comptée dans l'anneau dès janvier seulement", () => {
+    assert.notEqual(ROUTINE_PROTEIN_BAR_ID, ROUTINE_PROTEIN_ID);
+    let p = defaultPersoState();
+    p = toggleDayItem(p, "2026-12-26", ROUTINE_PROTEIN_BAR_ID, NOW);
+    assert.equal(getDayDoneSet(p, "2026-12-26").has(ROUTINE_PROTEIN_BAR_ID), true);
+    assert.equal(getDayDoneSet(p, "2026-12-27").has(ROUTINE_PROTEIN_BAR_ID), false);
+    assert.deepEqual(ringProgress(p, "2026-12-26"), { done: 0, total: 5, includesSport: false });
+    p = toggleDayItem(p, "2027-01-02", ROUTINE_PROTEIN_BAR_ID, NOW);
+    p = toggleDayItem(p, "2027-01-02", ROUTINE_PROTEIN_ID, NOW);
+    assert.deepEqual(ringProgress(p, "2027-01-02"), { done: 2, total: 10, includesSport: true });
+    const loaded = normalizeState(JSON.parse(JSON.stringify({ ...createInitialState("2027-01-02", NOW), perso: p })), "2027-01-02");
+    assert.equal(getDayDoneSet(loaded.perso, "2027-01-02").has(ROUTINE_PROTEIN_BAR_ID), true);
   });
 });
